@@ -5,10 +5,13 @@
 
 .siteHeader {
   border-bottom: 1px solid var(--border);
+  background: var(--bg);
 }
 
 .siteHeaderInner {
-  padding: 20px 24px;
+  max-width: 1126px;
+  margin: 0 auto;
+  padding: 18px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -26,14 +29,14 @@
 
 .siteBrandTitle {
   font-family: var(--heading);
-  font-weight: 600;
-  letter-spacing: -0.4px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
   color: var(--text-h);
 }
 
 .siteBrandSub {
   font-size: 14px;
-  color: var(--text);
+  color: var(--muted);
 }
 
 .siteNav {
@@ -44,29 +47,36 @@
 
 .navLink {
   text-decoration: none;
-  color: var(--text-h);
+  color: var(--accent);
   font-size: 16px;
-  padding: 6px 10px;
-  border-radius: 6px;
-  background: var(--social-bg);
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: transparent;
+  border: 1px solid transparent;
+  font-weight: 600;
 }
 
-.navLink:hover {
-  box-shadow: var(--shadow);
+.navLink:focus-visible {
+  outline: 3px solid var(--accent-bg);
+  outline-offset: 2px;
+  border-color: var(--accent-border);
 }
 
 .heroSection {
-  padding: 40px 24px 24px;
+  padding: 44px 24px 28px;
   border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, var(--surface), var(--bg));
 }
 
 .heroInner {
+  max-width: 1126px;
+  margin: 0 auto;
   text-align: left;
 }
 
 .heroLead {
   max-width: 70ch;
-  margin: -12px 0 0;
+  margin: -10px 0 0;
 }
 
 .heroActions {
@@ -83,33 +93,39 @@
   justify-content: center;
   text-decoration: none;
   font-size: 16px;
-  border-radius: 8px;
-  padding: 10px 14px;
+  border-radius: 10px;
+  padding: 11px 14px;
+  border: 1px solid transparent;
+  font-weight: 600;
 }
 
 .primaryButton {
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 1px solid var(--accent-border);
+  color: #ffffff;
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .secondaryButton {
-  color: var(--text-h);
-  background: var(--social-bg);
-  border: 1px solid var(--border);
+  color: var(--accent);
+  background: transparent;
+  border-color: var(--accent-border);
 }
 
-.primaryButton:hover,
-.secondaryButton:hover {
-  box-shadow: var(--shadow);
+.primaryButton:focus-visible,
+.secondaryButton:focus-visible {
+  outline: 3px solid var(--accent-bg);
+  outline-offset: 2px;
 }
 
 .section {
-  padding: 28px 24px;
+  padding: 34px 24px;
   border-bottom: 1px solid var(--border);
+  background: var(--bg);
 }
 
 .sectionInner {
+  max-width: 1126px;
+  margin: 0 auto;
   text-align: left;
 }
 
@@ -125,7 +141,7 @@
 
 .card {
   border: 1px solid var(--border);
-  background: var(--social-bg);
+  background: var(--surface);
   border-radius: 12px;
   padding: 16px;
 }
@@ -182,10 +198,13 @@
 }
 
 .siteFooter {
-  padding: 18px 24px;
+  padding: 22px 24px;
+  background: var(--bg);
 }
 
 .siteFooterInner {
+  max-width: 1126px;
+  margin: 0 auto;
   border-top: 1px solid var(--border);
   padding-top: 18px;
 }
@@ -197,7 +216,7 @@
 
 @media (max-width: 1024px) {
   .siteHeaderInner {
-    padding: 16px 20px;
+    padding: 14px 20px;
   }
 
   .heroSection,
