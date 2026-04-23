@@ -22,7 +22,8 @@ export function SiteHeader() {
 
         <nav className="siteNav" aria-label="Hoofdnavigatie">
           <NavLink to="/">Home</NavLink>
-          <NavLink to="/stadsdelen">Stadsdelen</NavLink>
+          <NavLink to="/chatpagina">Chatbot</NavLink>
+          <NavLink to="/stadsdelen">Stadsdelen</NavLink> 
         </nav>
       </div>
     </header>
