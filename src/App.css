@@ -1,14 +1,17 @@
 .appMain {
+  /* Home layout: main vertical stack */
   display: flex;
   flex-direction: column;
 }
 
 .siteHeader {
+  /* Home header: top navigation bar */
   border-bottom: 1px solid var(--border);
   background: var(--bg);
 }
 
 .siteHeaderInner {
+  /* Home header: inner container (width + spacing) */
   max-width: 1126px;
   margin: 0 auto;
   padding: 18px 24px;
@@ -19,6 +22,7 @@
 }
 
 .siteBrand {
+  /* Home header: brand link (title + subtitle) */
   text-decoration: none;
   color: inherit;
   display: inline-flex;
@@ -40,19 +44,21 @@
 }
 
 .siteNav {
+  /* Home header: navigation links wrapper */
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
 .navLink {
+  /* Home header: navigation link style */
   text-decoration: none;
   color: var(--accent);
   font-size: 16px;
   padding: 8px 10px;
   border-radius: 10px;
   background: transparent;
-  border: 1px solid transparent;
+  border: 1px solid;
   font-weight: 600;
 }
 
@@ -63,31 +69,119 @@
 }
 
 .heroSection {
+  /* Home hero: intro section background + spacing */
   padding: 44px 24px 28px;
   border-bottom: 1px solid var(--border);
   background: linear-gradient(180deg, var(--surface), var(--bg));
 }
 
 .heroInner {
+  /* Home hero: centered column stack (title/CTA + showcase) */
   max-width: 1126px;
   margin: 0 auto;
-  text-align: left;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.heroStack {
+  /* Home hero: text block (h1 + lead + buttons) */
+  max-width: 70ch;
+  margin: 0 auto;
 }
 
 .heroLead {
+  /* Home hero: lead paragraph */
   max-width: 70ch;
-  margin: -10px 0 0;
+  margin: -10px auto 0;
 }
 
 .heroActions {
+  /* Home hero: primary/secondary call-to-action buttons */
   display: flex;
   gap: 10px;
   margin-top: 18px;
   flex-wrap: wrap;
+  justify-content: center;
+}
+
+.heroShowcase {
+  /* Home hero: big mock “screen” under hero text */
+  display: flex;
+  justify-content: center;
+}
+
+.showcaseFrame {
+  /* Home showcase: frame container */
+  width: min(980px, 100%);
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.showcaseTopBar {
+  /* Home showcase: top bar (browser-like dots) */
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.showcaseDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--muted);
+  opacity: 0.35;
+}
+
+.showcaseBody {
+  /* Home showcase: inner content spacing */
+  padding: 22px;
+  background: linear-gradient(180deg, var(--bg), var(--surface));
+}
+
+.showcaseMockHeader {
+  height: 18px;
+  width: 42%;
+  border-radius: 999px;
+  background: var(--border);
+  margin-bottom: 14px;
+}
+
+.showcaseMockLine {
+  height: 14px;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--border);
+  margin-bottom: 10px;
+}
+
+.showcaseMockLine:last-of-type {
+  width: 76%;
+}
+
+.showcaseMockGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.showcaseMockGrid span {
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  min-height: 140px;
 }
 
 .primaryButton,
 .secondaryButton {
+  /* Home hero: CTA button base styles */
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -118,6 +212,7 @@
 }
 
 .section {
+  /* Home sections: generic section block */
   padding: 34px 24px;
   border-bottom: 1px solid var(--border);
   background: var(--bg);
@@ -134,6 +229,7 @@
 }
 
 .cardGrid {
+  /* Home highlights: 3-column feature cards grid */
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
@@ -155,6 +251,7 @@
 }
 
 .steps {
+  /* Home steps: 3-column steps list */
   list-style: none;
   padding: 0;
   margin: 0;
@@ -198,8 +295,45 @@
 }
 
 .siteFooter {
+  /* Home footer: page footer */
   padding: 22px 24px;
   background: var(--bg);
+}
+
+.logoBar {
+  /* Home bottom bar: partner logos strip */
+  padding: 18px 24px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  
+}
+
+.logoBarInner {
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.logoBarRow {
+  width: 100%;
+  justify-content: center; /* ipv flex-end */
+}
+
+.logoBarLabel {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+
+.logoImage {
+  height: 34px;
+  width: auto;
+  max-width: 220px;
+  object-fit: contain;
+  filter: grayscale(1);
+  opacity: 0.85;
 }
 
 .siteFooterInner {
@@ -209,25 +343,52 @@
   padding-top: 18px;
 }
 
+.footerLink {
+  /* Home footer: clickable link inside copyright text */
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.footerLink:hover {
+  text-decoration: underline;
+}
+
+.footerLink:focus-visible {
+  outline: 3px solid var(--accent-bg);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
 .footerText {
   margin: 0;
   font-size: 14px;
 }
 
 @media (max-width: 1024px) {
+  /* Responsive: stack grids + reduce paddings on smaller screens */
   .siteHeaderInner {
     padding: 14px 20px;
   }
 
   .heroSection,
   .section,
-  .siteFooter {
+  .siteFooter,
+  .logoBar {
     padding-left: 20px;
     padding-right: 20px;
   }
 
   .cardGrid,
   .steps {
+    grid-template-columns: 1fr;
+  }
+
+  .showcaseBody {
+    padding: 16px;
+  }
+
+  .showcaseMockGrid {
     grid-template-columns: 1fr;
   }
 }
