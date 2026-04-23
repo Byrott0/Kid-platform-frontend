@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import schoolLogoPlaceholder from '../assets/haagsebgremove.png'
 import denHaagLogoPlaceholder from '../assets/dhbargemeente.png'
+import subbiLogo from '../assets/ooievaarbot.png'
 
 import { SiteFooter, SiteHeader } from './SiteChrome.jsx'
 
@@ -56,7 +57,7 @@ function PromptPreview() {
     <div className="heroShowcase" id="showcase" aria-label="Voorbeeld van Subbi-chat">
       <div className="promptPreview">
         <div className="promptPreviewHeader">
-          <img className="promptPreviewLogo" aria-hidden="true" src= '../src/assets/ooievaarbot.png' alt="Subbi logo" />
+          <img className="promptPreviewLogo" aria-hidden="true" src={subbiLogo} alt="Subbi logo" />
           <div>
             <p className="promptPreviewName">Subbi</p>
             <p className="promptPreviewStatus">AI-subsidieassistent</p>

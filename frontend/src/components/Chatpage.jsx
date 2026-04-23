@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import '../Chatbot.css'
+import subbiLogo from '../assets/ooievaarbot.png'
 
 const starterPrompts = [
   'Welke subsidies zijn er voor jongerenprojecten?',
@@ -45,7 +46,7 @@ export default function ChatPage() {
       <main className="chatPage">
         <aside className="chatSidebar" aria-label="Chatgeschiedenis">
           <div className="sidebarHeader">
-            <img className="sidebarLogo" aria-hidden="true" src="../src/assets/ooievaarbot.png" alt="Subbi logo" />
+            <img className="sidebarLogo" aria-hidden="true" src={subbiLogo} alt="Subbi logo" />
             <button className="newChatButton" type="button">
               <span aria-hidden="true">+</span>
               Nieuwe chat

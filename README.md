@@ -22,6 +22,22 @@ Het vereenvoudigen van het huidige subsidiesysteem, dat te ingewikkeld en onover
 
 ## Gebruik
 
+Installeer en start de frontend:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Je kunt de frontend-scripts ook vanaf de projectroot draaien:
+
+```bash
+npm run dev
+npm run build
+npm run lint
+```
+
 Start de applicatie en stel een vraag in de chatbot, bijvoorbeeld:  
 “Welke subsidie kan ik aanvragen voor een buurtactiviteit in Den Haag?”
 
