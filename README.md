@@ -1,5 +1,32 @@
-# KID Platform: Subsidiesysteem
+# KID Platform: Subbi-AI
 
-Dit is de frontend van ons project voor de minor Innovative Data visualisation met als opdrachtgever: Gemeente Den Haag
+Subbi-AI is een AI-chatbot assistent ontwikkeld voor de Gemeente Den Haag binnen de minor Innovative Data Visualisation.
 
+De applicatie helpt gebruikers bij het vinden en aanvragen van subsidies door het proces overzichtelijker en toegankelijker te maken.
 
+## Functionaliteit
+
+- Vindt relevante subsidies op basis van user input  
+- Geeft een overzicht van voorwaarden, en bedragen  
+- Beantwoordt vragen via een AI-chatbot  
+- Verwijst door naar de juiste aanvraagkanalen  
+
+## Doel
+
+Het vereenvoudigen van het huidige subsidiesysteem, dat te ingewikkeld en onoverzichtelijk is, door middel van een interactieve AI-oplossing.
+
+## Tech Stack
+
+- Frontend: React (Vite)  
+- Backend: Python & Ollama(LLM)  
+
+## Gebruik
+
+Start de applicatie en stel een vraag in de chatbot, bijvoorbeeld:  
+“Welke subsidie kan ik aanvragen voor een buurtactiviteit in Den Haag?”
+
+De chatbot geeft vervolgens een overzicht van passende subsidies en vervolgstappen.
+
+## Status
+
+Prototypefase
