@@ -51,6 +51,46 @@ function Step({ number, title, description }) {
   )
 }
 
+function PromptPreview() {
+  return (
+    <div className="heroShowcase" id="showcase" aria-label="Voorbeeld van Subbi-chat">
+      <div className="promptPreview">
+        <div className="promptPreviewHeader">
+          <img className="promptPreviewLogo" aria-hidden="true" src= '../src/assets/ooievaarbot.png' alt="Subbi logo" />
+          <div>
+            <p className="promptPreviewName">Subbi</p>
+            <p className="promptPreviewStatus">AI-subsidieassistent</p>
+          </div>
+        </div>
+
+        <div className="promptPreviewBody">
+          <div className="previewMessage userPreview">
+            Welke subsidie past bij een jongerenproject in Escamp?
+          </div>
+          <div className="previewMessage assistantPreview">
+            Ik kan je helpen zoeken op stadsdeel, doelgroep en activiteit. Voor een
+            jongerenproject kijk ik eerst naar lokale regelingen, voorwaarden en
+            benodigde documenten.
+          </div>
+        </div>
+
+        <div className="promptSuggestionGrid" aria-label="Voorbeeldprompts">
+          <span>Vind subsidies in mijn wijk</span>
+          <span>Check mijn aanvraag</span>
+          <span>Welke bijlagen heb ik nodig?</span>
+        </div>
+
+        <div className="promptInputPreview">
+          <span>Vraag Subbi iets over subsidies...</span>
+          <div className="promptSendPreview" aria-hidden="true">
+            ↑
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function Home() {
   return (
     <>
@@ -74,25 +114,7 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="heroShowcase" id="showcase" aria-label="Voorbeeldscherm">
-              <div className="showcaseFrame">
-                <div className="showcaseTopBar" aria-hidden="true">
-                  <span className="showcaseDot" />
-                  <span className="showcaseDot" />
-                  <span className="showcaseDot" />
-                </div>
-                <div className="showcaseBody">
-                  <div className="showcaseMockHeader" />
-                  <div className="showcaseMockLine" />
-                  <div className="showcaseMockLine" />
-                  <div className="showcaseMockGrid" aria-hidden="true">
-                    <span />
-                    <span />
-                    <span />
-                  </div>
-                </div>
-              </div>
-            </div>
+            <PromptPreview />
           </div>
         </section>
 

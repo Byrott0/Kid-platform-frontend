@@ -3,7 +3,7 @@ import './App.css'
 import { Route, Routes } from 'react-router-dom'
 import Home from './components/Home.jsx'
 import CityOverview from './components/CityOverview.jsx'
-import ChatPage from './components/ChatPage.jsx'
+import ChatPage from './components/Chatpage.jsx'
 
 export default function App() {
   return (
