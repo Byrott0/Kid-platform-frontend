@@ -1,33 +1,30 @@
 import { Link } from 'react-router-dom'
+import schoolLogoPlaceholder from '../assets/haagsebgremove.png'
+import denHaagLogoPlaceholder from '../assets/dhbargemeente.png'
 
-function SiteHeader() {
+import { SiteFooter, SiteHeader } from './SiteChrome.jsx'
+
+function PartnerLogoBar() {
   return (
-    <header className="siteHeader">
-      <div className="siteHeaderInner">
-        <Link className="siteBrand" to="/">
-          <span className="siteBrandTitle">Subbi - Jouw AI-subsidieassistent</span>
-          <span className="siteBrandSub">KID-Platform · Gemeente Den Haag</span>
-        </Link>
-
-        <nav className="siteNav" aria-label="Hoofdnavigatie">
-          <Link className="navLink" to="/">
-            Home
-          </Link>
-        </nav>
+    <section className="logoBar" aria-label="Partners">
+      <div className="logoBarInner">
+        <p className="logoBarLabel">     </p>
+        <div className="logoBarRow">
+          <img
+            className="logoImage"
+            src={schoolLogoPlaceholder}
+            alt="School logo"
+            loading="lazy"
+          />
+          <img
+            className="logoImage"
+            src={denHaagLogoPlaceholder}
+            alt="Gemeente Den Haag logo"
+            loading="lazy"
+          />
+        </div>
       </div>
-    </header>
-  )
-}
-
-function SiteFooter() {
-  return (
-    <footer className="siteFooter">
-      <div className="siteFooterInner">
-        <p className="footerText">
-          © {new Date().getFullYear()} KID-Platform: Subbi · Groep-D & Gemeente Den Haag. Alle rechten voorbehouden.
-        </p>
-      </div>
-    </footer>
+    </section>
   )
 }
 
@@ -61,18 +58,40 @@ export default function Home() {
       <main className="appMain">
         <section className="heroSection" aria-label="Introductie">
           <div className="heroInner">
-            <h1>Subbi</h1>
-            <p className="heroLead">
-              Een AI-assistent die je helpt bij het vinden, aanvragen en volgen van subsidies. Eenvoudig, snel en overzichtelijk.
-            </p>
+            <div className="heroStack">
+              <h1>Subbi</h1>
+              <p className="heroLead">
+                Een AI-assistent die je helpt bij het vinden, aanvragen en volgen van subsidies. Eenvoudig, snel en overzichtelijk.
+              </p>
 
-            <div className="heroActions">
-              <a className="primaryButton" href="#stappen">
-                Zo werkt het
-              </a>
-              <a className="secondaryButton" href="#hoogtepunten">
-                Begin met chatten
-              </a>
+              <div className="heroActions">
+                <Link className="primaryButton" to="/stadsdelen">
+                Bekijk stadsdelenkaart
+                </Link>
+                <Link className="secondaryButton" to="/chatpagina">
+                  Begin met chatten
+                </Link>
+              </div>
+            </div>
+
+            <div className="heroShowcase" id="showcase" aria-label="Voorbeeldscherm">
+              <div className="showcaseFrame">
+                <div className="showcaseTopBar" aria-hidden="true">
+                  <span className="showcaseDot" />
+                  <span className="showcaseDot" />
+                  <span className="showcaseDot" />
+                </div>
+                <div className="showcaseBody">
+                  <div className="showcaseMockHeader" />
+                  <div className="showcaseMockLine" />
+                  <div className="showcaseMockLine" />
+                  <div className="showcaseMockGrid" aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -90,8 +109,8 @@ export default function Home() {
             <div className="cardGrid" role="list">
               <div role="listitem">
                 <HighlightCard
-                  title="Subsidies vinden"
-                  description="Vind beschikbare subsidies en lees voorwaarden in één overzicht."
+                  title="Subsidieoverzicht"
+                  description="Vind subsidies in de map van Den Haag en de voorwaarden in één overzicht."
                 />
               </div>
               <div role="listitem">
@@ -137,6 +156,7 @@ export default function Home() {
           </div>
         </section>
       </main>
+      <PartnerLogoBar />
       <SiteFooter />
     </>
   )

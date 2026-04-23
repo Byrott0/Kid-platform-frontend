@@ -1,0 +1,157 @@
+
+/* CityOverview page: map + sidebar layout and placeholders (Leaflet-ready) */
+
+.mapLayout {
+	display: grid;
+	grid-template-columns: 1.65fr 1fr;
+	gap: 14px;
+	align-items: start;
+}
+
+.mapPanel {
+	min-width: 0;
+}
+
+.mapCanvas {
+  height: 520px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: linear-gradient(180deg, var(--surface), var(--bg));
+  overflow: hidden;
+
+  /* belangrijk voor Leaflet */
+  position: relative;
+  display: block;
+}
+
+.mapCanvasHint {
+	max-width: 60ch;
+	padding: 18px;
+	text-align: center;
+}
+
+.mapCanvasTitle {
+	font-family: var(--heading);
+	color: var(--text-h);
+	margin: 0 0 6px;
+	font-size: 18px;
+}
+
+.mapCanvasText {
+	margin: 0;
+}
+
+.mapSidebar {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.districtList {
+	list-style: none;
+	padding: 0;
+	margin: 12px 0 0;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.districtListItem {
+	margin: 0;
+}
+
+.districtButton {
+	width: 100%;
+	text-align: left;
+	border: 1px solid var(--border);
+	border-radius: 10px;
+	padding: 10px 12px;
+	background: var(--bg);
+	color: var(--text-h);
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.districtButton:hover {
+	background: var(--surface);
+}
+
+.districtButton:focus-visible {
+	outline: 3px solid var(--accent-bg);
+	outline-offset: 2px;
+	border-color: var(--accent-border);
+}
+
+.statGrid {
+	margin-top: 14px;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+}
+
+.stat {
+	border: 1px solid var(--border);
+	background: var(--surface);
+	border-radius: 12px;
+	padding: 12px;
+}
+
+.statLabel {
+	margin: 0;
+	font-size: 13px;
+	color: var(--muted);
+}
+
+.statValue {
+	margin: 6px 0 0;
+	font-family: var(--heading);
+	color: var(--text-h);
+	font-size: 18px;
+}
+
+.inputGrid {
+	margin-top: 12px;
+}
+
+.inputField {
+	display: grid;
+	gap: 6px;
+}
+
+.inputLabel {
+	font-size: 14px;
+	color: var(--muted);
+}
+
+.inputControl {
+	width: 100%;
+	border-radius: 12px;
+	border: 1px solid var(--border);
+	background: var(--bg);
+	padding: 10px 12px;
+	font: inherit;
+	color: var(--text);
+	resize: vertical;
+}
+
+.placeholderRows {
+	margin-top: 14px;
+	display: grid;
+	gap: 10px;
+}
+
+.placeholderRow {
+	height: 14px;
+	border-radius: 999px;
+	background: var(--border);
+}
+
+@media (max-width: 1024px) {
+	.mapLayout {
+		grid-template-columns: 1fr;
+	}
+
+	.mapCanvas {
+		height: 380px;
+	}
+}
