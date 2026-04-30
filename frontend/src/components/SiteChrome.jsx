@@ -1,8 +1,19 @@
 import { Link, useLocation } from 'react-router-dom'
 
-function NavLink({ to, children }) {
+const DISTRICTS = [
+  { id: 'centrum', name: 'Centrum' },
+  { id: 'escamp', name: 'Escamp' },
+  { id: 'laak', name: 'Laak' },
+  { id: 'scheveningen', name: 'Scheveningen' },
+  { id: 'segbroek', name: 'Segbroek' },
+  { id: 'haagse-hout', name: 'Haagse Hout' },
+  { id: 'loosduinen', name: 'Loosduinen' },
+  { id: 'leidschenveen-ypenburg', name: 'Leidschenveen-Ypenburg' },
+]
+
+function NavLink({ to, children, matchPrefix = false }) {
   const location = useLocation()
-  const isActive = location.pathname === to
+  const isActive = matchPrefix ? location.pathname.startsWith(to) : location.pathname === to
 
   return (
     <Link className="navLink" to={to} aria-current={isActive ? 'page' : undefined}>
@@ -23,7 +34,34 @@ export function SiteHeader() {
         <nav className="siteNav" aria-label="Hoofdnavigatie">
           <NavLink to="/">Home</NavLink>
           <NavLink to="/chatpagina">Chatbot</NavLink>
-          <NavLink to="/stadsdelen">Stadsdelen</NavLink> 
+          <div className="navDropdown">
+            <NavLink to="/stadsdelen" matchPrefix>
+              Stadsdelen
+            </NavLink>
+            <div
+              className="districtNavMenu"
+              role="menu"
+              aria-label="Stadsdelen subpagina's"
+            >
+              <div className="districtNavMenuHeader">
+                <span className="districtNavEyebrow">Den Haag</span>
+                <strong>Ga direct naar een stadsdeel</strong>
+              </div>
+              <div className="districtNavGrid">
+                {DISTRICTS.map((district) => (
+                  <Link
+                    key={district.id}
+                    className="districtNavLink"
+                    to={`/stadsdelen/${district.id}`}
+                    role="menuitem"
+                  >
+                    <span>{district.name}</span>
+                    <span aria-hidden="true">→</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
         </nav>
       </div>
     </header>
