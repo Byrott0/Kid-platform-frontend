@@ -62,18 +62,50 @@
 
 .districtButton {
 	width: 100%;
-	text-align: left;
+	min-width: 0;
+	min-height: 46px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
 	border: 1px solid var(--border);
-	border-radius: 10px;
+	border-radius: 8px;
 	padding: 10px 12px;
 	background: var(--bg);
 	color: var(--text-h);
+	text-decoration: none;
 	font-weight: 600;
 	cursor: pointer;
 }
 
-.districtButton:hover {
+.districtButton > span:first-child {
+	min-width: 0;
+	overflow-wrap: anywhere;
+	line-height: 1.25;
+}
+
+.districtButton:hover,
+.districtButton[aria-current='page'] {
+	border-color: var(--accent-border);
+	background: var(--accent-bg);
+	color: var(--accent);
+}
+
+.districtButtonMeta {
+	flex: 0 0 auto;
+	border-radius: 999px;
+	padding: 4px 8px;
 	background: var(--surface);
+	color: var(--muted);
+	font-size: 11px;
+	line-height: 1;
+	font-weight: 700;
+}
+
+.districtButton:hover .districtButtonMeta,
+.districtButton[aria-current='page'] .districtButtonMeta {
+	background: #ffffff;
+	color: var(--accent);
 }
 
 .districtButton:focus-visible {
@@ -125,6 +157,7 @@
 
 .inputControl {
 	width: 100%;
+	max-width: 100%;
 	border-radius: 12px;
 	border: 1px solid var(--border);
 	background: var(--bg);

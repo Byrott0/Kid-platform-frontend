@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
 import leaflet from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 
@@ -72,6 +73,7 @@ function softPolygonFromBox({ id, name, west, south, east, north }) {
 }
 
 export default function CityOverview() {
+  const { districtId } = useParams()
   const districts = useMemo(
     () => [
       { id: 'centrum', name: 'Centrum' },
@@ -85,6 +87,7 @@ export default function CityOverview() {
     ],
     [],
   )
+  const initialDistrictId = districts.some((district) => district.id === districtId) ? districtId : null
 
   // Leaflet refs
   const mapDivRef = useRef(null)
@@ -93,8 +96,8 @@ export default function CityOverview() {
 
   // UI state
   const [hoveredDistrictId, setHoveredDistrictId] = useState(null)
-  const [activeDistrictId, setActiveDistrictId] = useState(null)
-  const activeDistrictIdRef = useRef(null)
+  const [activeDistrictId, setActiveDistrictId] = useState(initialDistrictId)
+  const activeDistrictIdRef = useRef(initialDistrictId)
 
   const hoveredDistrict = districts.find((d) => d.id === hoveredDistrictId) ?? null
   const activeDistrict = districts.find((d) => d.id === activeDistrictId) ?? null
@@ -188,12 +191,20 @@ export default function CityOverview() {
       // ignore
     }
 
+    if (initialDistrictId) {
+      const initialLayer = districtLayersById.get(initialDistrictId)
+      if (initialLayer) {
+        initialLayer.setStyle(ACTIVE_STYLE)
+        map.fitBounds(initialLayer.getBounds(), { padding: [20, 20] })
+      }
+    }
+
     return () => {
       districtLayersById.clear()
       map.remove()
       mapRef.current = null
     }
-  }, [districtsGeoJson])
+  }, [districtsGeoJson, initialDistrictId])
 
   function zoomToDistrict(id) {
     const map = mapRef.current
@@ -227,22 +238,24 @@ export default function CityOverview() {
               <aside className="mapSidebar" aria-label="Stadsdelen en details">
                 <section className="card" aria-label="Stadsdelen">
                   <h2 className="cardTitle">Stadsdelen</h2>
-                  <p className="cardText">Klik om op de kaart in te zoomen.</p>
+                  <p className="cardText">Klik om op de kaart in te zoomen of open de stadsdeelpagina.</p>
 
                   <ul className="districtList">
                     {districts.map((district) => (
                       <li key={district.id} className="districtListItem">
-                        <button
-                          type="button"
+                        <Link
                           className="districtButton"
+                          to={`/stadsdelen/${district.id}`}
                           onMouseEnter={() => setHoveredDistrictId(district.id)}
                           onFocus={() => setHoveredDistrictId(district.id)}
                           onMouseLeave={() => setHoveredDistrictId(null)}
                           onBlur={() => setHoveredDistrictId(null)}
                           onClick={() => zoomToDistrict(district.id)}
+                          aria-current={activeDistrictId === district.id ? 'page' : undefined}
                         >
-                          {district.name}
-                        </button>
+                          <span>{district.name}</span>
+                          <span className="districtButtonMeta">Open</span>
+                        </Link>
                       </li>
                     ))}
                   </ul>

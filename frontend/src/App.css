@@ -13,6 +13,8 @@
   /* Home header: top navigation bar */
   border-bottom: 1px solid var(--border);
   background: var(--bg);
+  position: relative;
+  z-index: 20;
 }
 
 .siteHeaderInner {
@@ -53,7 +55,6 @@
   display: flex;
   align-items: center;
   gap: 12px;
-
 }
 
 .navLink {
@@ -66,12 +67,98 @@
   background: rgb(var(--header-button-rgb));
   border: 1px solid rgb(var(--header-button-rgb));
   font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .navLink:hover,
 .navLink[aria-current='page'] {
   background: rgba(var(--header-button-rgb), 0.88);
   border-color: rgba(var(--header-button-rgb), 0.88);
+}
+
+.navDropdown {
+  position: relative;
+  display: inline-flex;
+}
+
+.districtNavMenu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(430px, calc(100vw - 32px));
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 18px 46px rgba(11, 18, 32, 0.14);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-4px);
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.districtNavMenu::before {
+  content: '';
+  position: absolute;
+  top: -12px;
+  right: 0;
+  left: 0;
+  height: 12px;
+}
+
+.navDropdown:hover .districtNavMenu,
+.navDropdown:focus-within .districtNavMenu {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.districtNavMenuHeader {
+  display: grid;
+  gap: 3px;
+  margin-bottom: 10px;
+  color: var(--text-h);
+}
+
+.districtNavEyebrow {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.districtNavGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.districtNavLink {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-h);
+  background: var(--bg);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.districtNavLink:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.districtNavLink:focus-visible {
+  outline: 3px solid var(--accent-bg);
+  outline-offset: 2px;
+  border-color: var(--accent-border);
 }
 
 .navLink:focus-visible {
@@ -429,6 +516,18 @@
   /* Responsive: stack grids + reduce paddings on smaller screens */
   .siteHeaderInner {
     padding: 14px 20px;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .siteNav {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .districtNavMenu {
+    left: 0;
+    right: auto;
   }
 
   .heroSection,
@@ -453,6 +552,12 @@
   }
 
   .promptSuggestionGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .districtNavGrid {
     grid-template-columns: 1fr;
   }
 }
