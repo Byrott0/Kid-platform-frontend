@@ -1,29 +1,40 @@
+from sqlalchemy.orm import Session
+
 from app.models.llm_model import LLMModel
-from app.models.ChatHistory import ChatHistory
+from app.models.chatMessage import ChatMessage
 
 
 class ChatService:
     def __init__(self):
-        self.history = ChatHistory()
         self.llm = LLMModel()
-
-        self.history.add_system_message(
-            "You are a helpful AI assistant."
+        self.system_message = (
+            "Je bent een behulpzame AI assistent die vragen beantwoordt en informatie geeft over subsidies in Den Haag."
         )
 
-    def send_message(self, user_message: str) -> str:
+    def get_chat_history(self, db: Session, user_id: int) -> list[ChatMessage]:
+        return (
+            db.query(ChatMessage)
+            .filter(ChatMessage.user_id == user_id)
+            .order_by(ChatMessage.created_at.asc(), ChatMessage.id.asc())
+            .all()
+        )
 
-        # Voeg user bericht toe aan history
-        self.history.add_user_message(user_message)
+    def send_message(self, db: Session, user_id: int, user_message: str) -> str:
+        history = self.get_chat_history(db, user_id)
+        messages = [{"role": "system", "content": self.system_message}]
 
-        # Haal volledige conversation op
-        messages = self.history.get_messages()
+        for message in history:
+            messages.append({"role": message.role, "content": message.content})
 
-        # Stuur conversation naar LLM
+        messages.append({"role": "user", "content": user_message})
+
         response = self.llm.generate(messages)
 
-        # Voeg AI response toe aan history
-        self.history.add_chatbot_message(response)
+        db.add(ChatMessage(user_id=user_id, role="user", content=user_message))
+        db.add(ChatMessage(user_id=user_id, role="assistant", content=response))
+        db.commit()
 
-        # Geef antwoord terug
         return response
+
+
+chat_service = ChatService()

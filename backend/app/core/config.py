@@ -1,15 +1,32 @@
-import os
-from dotenv import load_dotenv
+from pathlib import Path
 
-load_dotenv()
+from dotenv import dotenv_values
 
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3")
-OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+
+ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
+ENV_VALUES = dotenv_values(ENV_FILE)
+
+
+def get_required_env(name: str) -> str:
+    value = ENV_VALUES.get(name)
+    if not value:
+        raise RuntimeError(f"Missing required environment variable: {name}")
+    return value
+
+
+# LLM Model
+OLLAMA_MODEL = get_required_env("OLLAMA_MODEL")
+OLLAMA_BASE_URL = get_required_env("OLLAMA_BASE_URL")
 
 # Database
-DATABASE_URL = os.getenv("DATABASE_URL", "")
+DATABASE_URL = get_required_env("DATABASE_URL")
 
 # API
-#APP_NAME = os.getenv("APP_NAME", "Subbi-AI Backend")
-#APP_VERSION = os.getenv("APP_VERSION", "1.0.0")
-#DEBUG = os.getenv("DEBUG", "true").lower() == "true"
+APP_NAME = get_required_env("APP_NAME")
+APP_VERSION = get_required_env("APP_VERSION")
+DEBUG = get_required_env("DEBUG").lower() == "true"
+
+# Auth
+JWT_SECRET_KEY = get_required_env("JWT_SECRET_KEY")
+JWT_ALGORITHM = get_required_env("JWT_ALGORITHM")
+ACCESS_TOKEN_EXPIRE_MINUTES = int(get_required_env("ACCESS_TOKEN_EXPIRE_MINUTES"))
