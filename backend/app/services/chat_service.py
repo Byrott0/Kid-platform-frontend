@@ -1,27 +1,29 @@
 from app.models.llm_model import LLMModel
+from app.models.ChatHistory import ChatHistory
+
 
 class ChatService:
     def __init__(self):
+        self.history = ChatHistory()
         self.llm = LLMModel()
-        self.messages = []
 
-    def set_system_prompt(self, context: str):
-        self.messages.append({
-            "role": "system",
-            "content": context
-        })
+        self.history.add_system_message(
+            "You are a helpful AI assistant."
+        )
 
-    def ask(self, user_input: str) -> str:
-        self.messages.append({
-            "role": "user",
-            "content": user_input
-        })
+    def send_message(self, user_message: str) -> str:
 
-        response = self.llm.generate(self.messages)
+        # Voeg user bericht toe aan history
+        self.history.add_user_message(user_message)
 
-        self.messages.append({
-            "role": "assistant",
-            "content": response
-        })
+        # Haal volledige conversation op
+        messages = self.history.get_messages()
 
+        # Stuur conversation naar LLM
+        response = self.llm.generate(messages)
+
+        # Voeg AI response toe aan history
+        self.history.add_chatbot_message(response)
+
+        # Geef antwoord terug
         return response

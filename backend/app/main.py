@@ -1,19 +1,18 @@
 from app.services.chat_service import ChatService
 
 def main():
-    chat = ChatService()
+    chat_service = ChatService()
 
-    chat.set_system_prompt(
-        "Je bent een AI chatbot die helpt met subsidies in Den Haag."
-    )
+    print("Subbi-AI gestart. Typ 'exit' om te stoppen.")
 
     while True:
-        user_input = input("You: ")
+        user_input = input("Gebruiker: ")
 
         if user_input.lower() == "exit":
+            print("Subbi-AI afgesloten.")
             break
 
-        response = chat.ask(user_input)
+        response = chat_service.send_message(user_input)
         print("Subbi-AI:", response)
 
 
