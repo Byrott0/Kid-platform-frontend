@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+pymysql
+psycopg[binary]
+cryptography
+python-dotenv
+bcrypt
+PyJWT
+pydantic[email]
+ollama
