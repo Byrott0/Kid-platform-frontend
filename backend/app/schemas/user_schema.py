@@ -1,4 +1,6 @@
 from datetime import datetime
+from uuid import UUID
+
 from pydantic import BaseModel, EmailStr, Field
 
 # maakt en leest deze classes voor de api voor usergegevens
@@ -9,7 +11,7 @@ class UserCreate(BaseModel):
 
 
 class UserRead(BaseModel):
-    id: int
+    id: UUID
     email: EmailStr
     username: str
     is_active: bool

@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from sqlalchemy.orm import Session
 
 from app.models.llm_model import LLMModel
@@ -11,7 +13,7 @@ class ChatService:
             "Je bent een behulpzame AI assistent die vragen beantwoordt en informatie geeft over subsidies in Den Haag."
         )
 
-    def get_chat_history(self, db: Session, user_id: int) -> list[ChatMessage]:
+    def get_chat_history(self, db: Session, user_id: UUID) -> list[ChatMessage]:
         return (
             db.query(ChatMessage)
             .filter(ChatMessage.user_id == user_id)
@@ -19,7 +21,7 @@ class ChatService:
             .all()
         )
 
-    def send_message(self, db: Session, user_id: int, user_message: str) -> str:
+    def send_message(self, db: Session, user_id: UUID, user_message: str) -> str:
         history = self.get_chat_history(db, user_id)
         messages = [{"role": "system", "content": self.system_message}]
 
