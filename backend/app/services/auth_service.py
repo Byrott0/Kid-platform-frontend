@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from sqlalchemy.orm import Session
 from sqlalchemy import or_
 from fastapi import HTTPException, status
@@ -12,7 +14,7 @@ class AuthService:
     def get_user_by_email(self, db: Session, email: str) -> User | None:
         return db.query(User).filter(User.email == email).first()
 
-    def get_user_by_id(self, db: Session, user_id: int) -> User | None:
+    def get_user_by_id(self, db: Session, user_id: UUID) -> User | None:
         return db.query(User).filter(User.id == user_id).first()
 
     def register_user(self, db: Session, user_data: UserCreate) -> User:

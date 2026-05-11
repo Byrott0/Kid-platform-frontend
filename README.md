@@ -38,6 +38,23 @@ npm run build
 npm run lint
 ```
 
+Installeer en migreer de backend:
+
+```bash
+cd backend
+pip install -r requirements.txt
+alembic upgrade head
+uvicorn app.main:app --reload
+```
+
+Nieuwe databasewijzigingen maak je met:
+
+```bash
+cd backend
+alembic revision --autogenerate -m "beschrijf wijziging"
+alembic upgrade head
+```
+
 Start de applicatie en stel een vraag in de chatbot, bijvoorbeeld:  
 “Welke subsidie kan ik aanvragen voor een buurtactiviteit in Den Haag?”
 
