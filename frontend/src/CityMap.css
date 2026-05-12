@@ -10,6 +10,9 @@
 
 .mapPanel {
 	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
 }
 
 .mapCanvas {
@@ -62,56 +65,44 @@
 
 .districtButton {
 	width: 100%;
-	min-width: 0;
-	min-height: 46px;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 10px;
+	text-align: left;
 	border: 1px solid var(--border);
-	border-radius: 8px;
+	border-radius: 10px;
 	padding: 10px 12px;
 	background: var(--bg);
 	color: var(--text-h);
-	text-decoration: none;
 	font-weight: 600;
 	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
 }
 
-.districtButton > span:first-child {
-	min-width: 0;
-	overflow-wrap: anywhere;
-	line-height: 1.25;
-}
-
-.districtButton:hover,
-.districtButton[aria-current='page'] {
-	border-color: var(--accent-border);
-	background: var(--accent-bg);
-	color: var(--accent);
-}
-
-.districtButtonMeta {
-	flex: 0 0 auto;
-	border-radius: 999px;
-	padding: 4px 8px;
+.districtButton:hover {
 	background: var(--surface);
-	color: var(--muted);
-	font-size: 11px;
-	line-height: 1;
-	font-weight: 700;
-}
-
-.districtButton:hover .districtButtonMeta,
-.districtButton[aria-current='page'] .districtButtonMeta {
-	background: #ffffff;
-	color: var(--accent);
 }
 
 .districtButton:focus-visible {
 	outline: 3px solid var(--accent-bg);
 	outline-offset: 2px;
 	border-color: var(--accent-border);
+}
+
+.districtButtonActive {
+	background: var(--accent-bg);
+	border-color: var(--accent-border);
+}
+
+.districtButtonName {
+	flex: 1;
+}
+
+.districtButtonBadge {
+	font-size: 12px;
+	font-weight: 400;
+	color: var(--muted);
+	white-space: nowrap;
 }
 
 .statGrid {
@@ -121,11 +112,20 @@
 	gap: 10px;
 }
 
+.statFull {
+	grid-column: 1 / -1;
+}
+
 .stat {
 	border: 1px solid var(--border);
 	background: var(--surface);
 	border-radius: 12px;
 	padding: 12px;
+}
+
+.statHighlight {
+	background: var(--accent-bg);
+	border-color: var(--accent-border);
 }
 
 .statLabel {
@@ -139,6 +139,93 @@
 	font-family: var(--heading);
 	color: var(--text-h);
 	font-size: 18px;
+}
+
+/* Grant rate bar */
+.grantBar {
+	position: relative;
+	height: 28px;
+	border-radius: 8px;
+	background: var(--border);
+	overflow: hidden;
+	margin: 12px 0 0;
+}
+
+.grantBarFill {
+	position: absolute;
+	inset: 0 auto 0 0;
+	background: var(--accent);
+	border-radius: 8px;
+	transition: width 0.4s ease;
+}
+
+.grantBarLabel {
+	position: relative;
+	z-index: 1;
+	padding: 0 10px;
+	font-size: 13px;
+	font-weight: 600;
+	color: #fff;
+	line-height: 28px;
+}
+
+/* Detail name */
+.detailName {
+	margin: 0 0 4px;
+	font-size: 18px;
+	font-weight: 700;
+	color: var(--text-h);
+}
+
+/* Year / category breakdown */
+.yearBreakdown {
+	margin-top: 14px;
+	border-top: 1px solid var(--border);
+	padding-top: 12px;
+}
+
+.breakdownTitle {
+	margin: 0 0 8px;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--muted);
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+}
+
+.yearRow {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	padding: 4px 0;
+	font-size: 14px;
+}
+
+.yearLabel {
+	width: 80px;
+	font-weight: 500;
+	color: var(--text-h);
+}
+
+.yearCount {
+	flex: 1;
+	color: var(--text);
+}
+
+.yearGranted {
+	color: var(--accent);
+	font-weight: 500;
+}
+
+/* API error */
+.apiError {
+	color: #b91c1c;
+	background: #fef2f2;
+	border: 1px solid #fecaca;
+	border-radius: 10px;
+	padding: 12px 16px;
+	margin-bottom: 16px;
+	font-size: 15px;
 }
 
 .inputGrid {
@@ -157,7 +244,6 @@
 
 .inputControl {
 	width: 100%;
-	max-width: 100%;
 	border-radius: 12px;
 	border: 1px solid var(--border);
 	background: var(--bg);
@@ -179,6 +265,133 @@
 	background: var(--border);
 }
 
+/* ── Chart selection under the map ───────────────────────────────────── */
+
+.mapVisualizations {
+	border: 1px solid var(--border);
+	border-radius: 16px;
+	background: var(--surface);
+	padding: 16px;
+}
+
+.visualizationHeader {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	align-items: flex-start;
+	margin-bottom: 12px;
+}
+
+.visualizationHeader h2 {
+	margin: 0;
+	font-size: 22px;
+	color: var(--text-h);
+}
+
+.visualizationHeader p {
+	margin: 4px 0 0;
+	color: var(--muted);
+	font-size: 14px;
+}
+
+.visualizationTabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-bottom: 12px;
+}
+
+.visualizationTab {
+	border: 1px solid var(--border);
+	border-radius: 10px;
+	background: var(--bg);
+	color: var(--text-h);
+	padding: 9px 12px;
+	font: inherit;
+	font-size: 14px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.visualizationTab:hover {
+	background: var(--surface);
+	border-color: var(--accent-border);
+}
+
+.visualizationTab:focus-visible {
+	outline: 3px solid var(--accent-bg);
+	outline-offset: 2px;
+	border-color: var(--accent-border);
+}
+
+.visualizationTabActive {
+	background: var(--accent-bg);
+	border-color: var(--accent-border);
+	color: var(--accent);
+}
+
+.selectedChart .chartCard {
+	min-height: 320px;
+}
+
+/* ── Charts grid ─────────────────────────────────────────────────────── */
+
+.chartsGrid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+}
+
+.chartCard {
+	border: 1px solid var(--border);
+	border-radius: 16px;
+	background: var(--bg);
+	padding: 20px 20px 16px;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.chartCardHeader {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.chartCardTitle {
+	margin: 0;
+	font-size: 15px;
+	font-weight: 700;
+	color: var(--text-h);
+}
+
+.chartCardSub {
+	margin: 0;
+	font-size: 13px;
+	color: var(--muted);
+}
+
+.chartBody {
+	flex: 1;
+}
+
+.chartPlaceholder {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 220px;
+	border: 1px dashed var(--border);
+	border-radius: 12px;
+	background: var(--surface);
+}
+
+.chartPlaceholder p {
+	font-size: 14px;
+	color: var(--muted);
+	text-align: center;
+	max-width: 26ch;
+}
+
 @media (max-width: 1024px) {
 	.mapLayout {
 		grid-template-columns: 1fr;
@@ -186,5 +399,9 @@
 
 	.mapCanvas {
 		height: 380px;
+	}
+
+	.chartsGrid {
+		grid-template-columns: 1fr;
 	}
 }
