@@ -11,7 +11,13 @@ from app.services.chat_service import chat_service
 router = APIRouter(prefix="/chat", tags=["chat"])
 
 
-@router.post("", response_model=ChatResponse)
+@router.post("/test_message", response_model=ChatResponse)
+def send_anonymous_chat_message(chat_request: ChatRequest):
+    response = chat_service.send_anonymous_message(chat_request.message)
+    return ChatResponse(response=response)
+
+
+@router.post("/chat_message", response_model=ChatResponse)
 def send_chat_message(
     chat_request: ChatRequest,
     current_user: User = Depends(get_current_user),
