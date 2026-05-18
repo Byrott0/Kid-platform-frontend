@@ -38,5 +38,24 @@ class ChatService:
 
         return response
 
+    def send_anonymous_message(self, user_message: str) -> str:
+        messages = [
+            {"role": "system", "content": self.system_message},
+            {"role": "user", "content": user_message},
+        ]
+
+        return self.llm.generate(messages)
+    
+    # mogelijke chat functie voor verwijderen
+
+    # def delete_chat(self, db: Session, user_id: UUID) -> list[ChatMessage]:
+    #     return (
+    #         db.query(ChatMessage)
+    #         .filter(ChatMessage.user_id == user_id)
+    #         .order_by(ChatMessage.created_at.asc(), ChatMessage.id.asc())
+    #         .delete()
+    #     )
+
+
 
 chat_service = ChatService()

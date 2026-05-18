@@ -77,12 +77,15 @@
 .historyItem {
   display: flex;
   align-items: center;
+  width: 100%;
   padding: 8px 10px;
   color: #ececf1;
   text-decoration: none;
+  text-align: left;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  cursor: pointer;
 }
 
 .appNavButton {
