@@ -34,3 +34,14 @@ export function test_sendChatMessage(message) {
     body: JSON.stringify({ message }),
   })
 }
+
+export function getChatStartMessage() {
+  return request('/chat/start')
+}
+
+export function chooseChatOption(optionId) {
+  return request('/chat/option', {
+    method: 'POST',
+    body: JSON.stringify({ option_id: optionId }),
+  })
+}
