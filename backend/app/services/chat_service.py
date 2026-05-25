@@ -13,6 +13,7 @@ class ChatService:
             "Je bent een behulpzame AI assistent die vragen beantwoordt en informatie geeft over subsidies in Den Haag."
         )
 
+        # wanneer er met login wordt bijgehouden, nu is het in memory voor de gebruiker
     def get_chat_history(self, db: Session, user_id: UUID) -> list[ChatMessage]:
         return (
             db.query(ChatMessage)
@@ -20,7 +21,8 @@ class ChatService:
             .order_by(ChatMessage.created_at.asc(), ChatMessage.id.asc())
             .all()
         )
-
+    
+    # gebruik wanneer er login toegevoegd kan worden voor de gebruikers.
     def send_message(self, db: Session, user_id: UUID, user_message: str) -> str:
         history = self.get_chat_history(db, user_id)
         messages = [{"role": "system", "content": self.system_message}]
@@ -45,17 +47,6 @@ class ChatService:
         ]
 
         return self.llm.generate(messages)
-    
-    # mogelijke chat functie voor verwijderen
-
-    # def delete_chat(self, db: Session, user_id: UUID) -> list[ChatMessage]:
-    #     return (
-    #         db.query(ChatMessage)
-    #         .filter(ChatMessage.user_id == user_id)
-    #         .order_by(ChatMessage.created_at.asc(), ChatMessage.id.asc())
-    #         .delete()
-    #     )
-
 
 
 chat_service = ChatService()

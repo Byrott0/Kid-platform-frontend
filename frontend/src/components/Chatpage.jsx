@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import '../Chatbot.css'
 import subbiLogo from '../assets/ooievaarbot.png'
-import { test_sendChatMessage } from '../lib/api.js'
+import { chooseChatOption, getChatStartMessage, test_sendChatMessage } from '../lib/api.js'
 
-const starterPrompts = [
-  'Welke subsidies zijn er voor jongerenprojecten?',
-  'Help mij een aanvraag voorbereiden',
-  'Welke documenten heb ik nodig?',
-]
+// const starterPrompts = [
+//   'Welke subsidies zijn er voor jongerenprojecten?',
+//   'Help mij een aanvraag voorbereiden',
+//   'Welke documenten heb ik nodig?',
+// ]
 
 const STORAGE_KEY = 'subbi_conversations'
 const ACTIVE_CHAT_KEY = 'subbi_active_chat'
@@ -19,11 +19,28 @@ function createConversation(id = crypto.randomUUID()) {
     title: 'Nieuw gesprek',
     messages: [],
     error: '',
+    flowStarted: false,
   }
 }
 
 function createTitle(message) {
   return message.length > 32 ? `${message.slice(0, 32)}...` : message
+}
+
+function renderMessageContent(content) {
+  const urlPattern = /(https?:\/\/[^\s]+)/g
+
+  return content.split(urlPattern).map((part, index) => {
+    if (!part.startsWith('http://') && !part.startsWith('https://')) {
+      return part
+    }
+
+    return (
+      <a href={part} key={`${part}-${index}`} target="_blank" rel="noreferrer">
+        {part}
+      </a>
+    )
+  })
 }
 
 function loadConversations() {
@@ -36,8 +53,12 @@ function loadConversations() {
       if (Array.isArray(parsedConversations) && parsedConversations.length > 0) {
         return parsedConversations.map((conversation) => ({
           ...conversation,
-          messages: conversation.messages || [],
+          messages: (conversation.messages || []).map((message) => ({
+            ...message,
+            options: message.options || [],
+          })),
           error: conversation.error || '',
+          flowStarted: conversation.flowStarted || false,
         }))
       }
     }
@@ -75,6 +96,14 @@ export default function ChatPage() {
   useEffect(() => {
     localStorage.setItem(ACTIVE_CHAT_KEY, activeConversationId)
   }, [activeConversationId])
+
+  useEffect(() => {
+    if (!activeConversation || activeConversation.flowStarted || activeConversation.messages.length > 0) {
+      return
+    }
+
+    startChatFlow(activeConversation.id)
+  }, [activeConversation])
 
   function updateConversation(conversationId, update) {
     setConversations((currentConversations) => currentConversations.map((conversation) => {
@@ -124,6 +153,7 @@ export default function ChatPage() {
             id: crypto.randomUUID(),
             role: 'assistant',
             content: data.response,
+            options: [],
           },
         ],
       }))
@@ -149,6 +179,84 @@ export default function ChatPage() {
     }
   }
 
+  async function startChatFlow(conversationId) {
+    updateConversation(conversationId, (conversation) => ({
+      ...conversation,
+      flowStarted: true,
+      error: '',
+    }))
+
+    try {
+      const data = await getChatStartMessage()
+
+      updateConversation(conversationId, (conversation) => ({
+        ...conversation,
+        messages: [
+          ...conversation.messages,
+          {
+            id: crypto.randomUUID(),
+            role: 'assistant',
+            content: data.message,
+            options: data.options || [],
+          },
+        ],
+      }))
+    } catch {
+      updateConversation(conversationId, (conversation) => ({
+        ...conversation,
+        error: 'Subbi kon het startgesprek niet ophalen. Controleer of de backend draait.',
+      }))
+    }
+  }
+
+  async function handleOptionClick(option) {
+    if (sendingConversationId) {
+      return
+    }
+
+    const conversationId = activeConversationId
+
+    updateConversation(conversationId, (conversation) => ({
+      ...conversation,
+      title: conversation.title === 'Nieuw gesprek' ? createTitle(option.label) : conversation.title,
+      messages: [
+        ...conversation.messages,
+        {
+          id: crypto.randomUUID(),
+          role: 'user',
+          content: option.label,
+          options: [],
+        },
+      ],
+      error: '',
+    }))
+    setSendingConversationId(conversationId)
+
+    try {
+      const data = await chooseChatOption(option.id)
+
+      updateConversation(conversationId, (conversation) => ({
+        ...conversation,
+        messages: [
+          ...conversation.messages,
+          {
+            id: crypto.randomUUID(),
+            role: 'assistant',
+            content: data.message,
+            options: data.options || [],
+          },
+        ],
+      }))
+    } catch {
+      updateConversation(conversationId, (conversation) => ({
+        ...conversation,
+        error: 'Subbi kon deze keuze nu niet verwerken. Controleer of de backend draait.',
+      }))
+    } finally {
+      setSendingConversationId('')
+    }
+  }
+
   function startNewChat() {
     if (messages.length === 0 && !error) {
       setInput('')
@@ -168,6 +276,32 @@ export default function ChatPage() {
   function selectConversation(conversationId) {
     setActiveConversationId(conversationId)
     setInput('')
+  }
+
+  function deleteConversation(conversationId) {
+    if (conversationId === sendingConversationId) {
+      setSendingConversationId('')
+    }
+
+    setConversations((currentConversations) => {
+      const remainingConversations = currentConversations.filter(
+        (conversation) => conversation.id !== conversationId,
+      )
+
+      if (remainingConversations.length === 0) {
+        const newConversation = createConversation()
+        setActiveConversationId(newConversation.id)
+        setInput('')
+        return [newConversation]
+      }
+
+      if (conversationId === activeConversationId) {
+        setActiveConversationId(remainingConversations[0].id)
+        setInput('')
+      }
+
+      return remainingConversations
+    })
   }
 
   return (
@@ -190,14 +324,27 @@ export default function ChatPage() {
               Naar Stadsdelen
             </Link>
             {conversations.map((conversation) => (
-              <button
-                className={`historyItem ${conversation.id === activeConversationId ? 'active' : ''}`}
+              <div
+                className={`historyRow ${conversation.id === activeConversationId ? 'active' : ''}`}
                 key={conversation.id}
-                type="button"
-                onClick={() => selectConversation(conversation.id)}
               >
-                {conversation.title}
-              </button>
+                <button
+                  className="historyItem"
+                  type="button"
+                  onClick={() => selectConversation(conversation.id)}
+                >
+                  {conversation.title}
+                </button>
+                <button
+                  className="deleteHistoryButton"
+                  type="button"
+                  aria-label={`Verwijder gesprek ${conversation.title}`}
+                  title="Gesprek verwijderen"
+                  onClick={() => deleteConversation(conversation.id)}
+                >
+                  x
+                </button>
+              </div>
             ))}
           </nav>
         </aside>
@@ -223,17 +370,36 @@ export default function ChatPage() {
                     key={message.id}
                   >
                     <div className="messageAvatar" aria-hidden="true">
-                      {message.role === 'user' ? 'J' : 'S'}
+                      {message.role === 'user' ? (
+                        'J'
+                      ) : (
+                        <img src={subbiLogo} alt="" />
+                      )}
                     </div>
                     <div className="messageBubble">
-                      <p>{message.content}</p>
+                      
+                      <p>{renderMessageContent(message.content)}</p>
+                      {message.options?.length > 0 ? (
+                        <div className="messageOptions">
+                          {message.options.map((option) => (
+                            <button
+                              className="messageOption"
+                              key={option.id}
+                              type="button"
+                              onClick={() => handleOptionClick(option)}
+                            >
+                              {option.label}
+                            </button>
+                          ))}
+                        </div>
+                      ) : null}
                     </div>
                   </article>
                 ))}
                 {isSending ? (
                   <article className="messageRow assistantMessage">
                     <div className="messageAvatar" aria-hidden="true">
-                      S
+                      <img src={subbiLogo} alt="" />
                     </div>
                     <div className="messageBubble">
                       <p>Subbi denkt na...</p>
@@ -243,7 +409,7 @@ export default function ChatPage() {
                 {error ? (
                   <article className="messageRow assistantMessage">
                     <div className="messageAvatar" aria-hidden="true">
-                      S
+                      <img src={subbiLogo} alt="" />
                     </div>
                     <div className="messageBubble">
                       <p>{error}</p>
@@ -259,8 +425,9 @@ export default function ChatPage() {
               <label className="srOnly" htmlFor="chatInput">
                 Bericht aan Subbi
               </label>
+              {/* later gebruik voor bestanden toevoegen, nu niet nodig*/}
               <button className="attachButton" type="button" aria-label="Bijlage toevoegen">
-                +
+                {/* + */}
               </button>
               <textarea
                 id="chatInput"
@@ -276,19 +443,6 @@ export default function ChatPage() {
                 </svg>
               </button>
             </form>
-
-            <div className="promptGrid" aria-label="Voorbeeldvragen">
-              {starterPrompts.map((prompt) => (
-                <button
-                  className="promptChip"
-                  key={prompt}
-                  type="button"
-                  onClick={() => sendMessage(prompt)}
-                >
-                  {prompt}
-                </button>
-              ))}
-            </div>
           </div>
         </section>
       </main>
