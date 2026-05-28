@@ -14,31 +14,31 @@ class ChatService:
         )
 
         # wanneer er met login wordt bijgehouden, nu is het in memory voor de gebruiker
-    def get_chat_history(self, db: Session, user_id: UUID) -> list[ChatMessage]:
-        return (
-            db.query(ChatMessage)
-            .filter(ChatMessage.user_id == user_id)
-            .order_by(ChatMessage.created_at.asc(), ChatMessage.id.asc())
-            .all()
-        )
+    # def get_chat_history(self, db: Session, user_id: UUID) -> list[ChatMessage]:
+    #     return (
+    #         db.query(ChatMessage)
+    #         .filter(ChatMessage.user_id == user_id)
+    #         .order_by(ChatMessage.created_at.asc(), ChatMessage.id.asc())
+    #         .all()
+    #     )
     
     # gebruik wanneer er login toegevoegd kan worden voor de gebruikers.
-    def send_message(self, db: Session, user_id: UUID, user_message: str) -> str:
-        history = self.get_chat_history(db, user_id)
-        messages = [{"role": "system", "content": self.system_message}]
+    # def send_message(self, db: Session, user_id: UUID, user_message: str) -> str:
+    #     history = self.get_chat_history(db, user_id)
+    #     messages = [{"role": "system", "content": self.system_message}]
 
-        for message in history:
-            messages.append({"role": message.role, "content": message.content})
+    #     for message in history:
+    #         messages.append({"role": message.role, "content": message.content})
 
-        messages.append({"role": "user", "content": user_message})
+    #     messages.append({"role": "user", "content": user_message})
 
-        response = self.llm.generate(messages)
+    #     response = self.llm.generate(messages)
 
-        db.add(ChatMessage(user_id=user_id, role="user", content=user_message))
-        db.add(ChatMessage(user_id=user_id, role="assistant", content=response))
-        db.commit()
+    #     db.add(ChatMessage(user_id=user_id, role="user", content=user_message))
+    #     db.add(ChatMessage(user_id=user_id, role="assistant", content=response))
+    #     db.commit()
 
-        return response
+    #     return response
 
     def send_anonymous_message(self, user_message: str) -> str:
         messages = [
