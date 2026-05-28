@@ -80,14 +80,46 @@ export function SiteFooter() {
   return (
     <footer className="siteFooter">
       <div className="siteFooterInner">
+        <div className="footerBrand">
+          <p className="footerBrandTitle">Subbi — AI-subsidieassistent</p>
+          <p className="footerBrandText">
+            Een digitale assistent van de gemeente Den Haag die inwoners en
+            organisaties helpt bij het vinden en aanvragen van subsidies.
+          </p>
+        </div>
+        <div className="footerCol">
+          <h4>Navigatie</h4>
+          <ul>
+            <li><Link to="/">Home</Link></li>
+            <li><Link to="/chatpagina">Chatbot</Link></li>
+            <li><Link to="/stadsdelen">Stadsdelen</Link></li>
+          </ul>
+        </div>
+        <div className="footerCol">
+          <h4>Gemeente Den Haag</h4>
+          <ul>
+            <li>
+              <a href="https://www.denhaag.nl/" target="_blank" rel="noreferrer">
+                denhaag.nl
+              </a>
+            </li>
+            <li>
+              <a href="https://www.denhaag.nl/subsidies" target="_blank" rel="noreferrer">
+                Subsidieloket
+              </a>
+            </li>
+            <li>
+              <a href="https://den-haag-opendata.opendatasoft.com" target="_blank" rel="noreferrer">
+                Open Data
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div className="footerBottom">
         <p className="footerText">
           © {new Date().getFullYear()} KID-Platform: Subbi · Groep-D &{' '}
-          <a
-            href="https://www.denhaag.nl/"
-            target="_blank"
-            rel="noreferrer"
-            className="footerLink"
-          >
+          <a href="https://www.denhaag.nl/" target="_blank" rel="noreferrer" className="footerLink">
             Gemeente Den Haag
           </a>
           . Alle rechten voorbehouden.
