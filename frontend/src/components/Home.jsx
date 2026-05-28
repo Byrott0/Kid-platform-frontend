@@ -1,105 +1,173 @@
 import { Link } from 'react-router-dom'
+import subbiLogo from '../assets/ooievaarbot.png'
 import { SiteFooter, SiteHeader } from './SiteChrome.jsx'
 
-const HIGHLIGHTS = [
-  {
-    title: 'Subsidieoverzicht',
-    description:
-      'Bekijk alle beschikbare subsidies per stadsdeel op de interactieve kaart van Den Haag.',
-  },
-  {
-    title: 'Aanvragen indienen',
-    description:
-      'Start een aanvraag, upload bijlagen en verstuur alles digitaal via de chatassistent.',
-  },
-  {
-    title: 'Status volgen',
-    description:
-      'Ontvang duidelijke updates over vervolgstappen en de voortgang van je aanvraag.',
-  },
-]
+// ── Chat-preview (decoratief, niet interactief) ───────────────────────────────
+function ChatVisual() {
+  return (
+    <div className="chatVisual">
+      <div className="chatVisualHeader">
+        <img src={subbiLogo} alt="" className="chatVisualAvatar" />
+        <div>
+          <p className="chatVisualName">Subbi</p>
+          <p className="chatVisualSub">AI-subsidieassistent</p>
+        </div>
+      </div>
+      <div className="chatVisualMessages">
+        <div className="chatVisualBubble chatVisualBot">
+          Goedemiddag! Ik ben Subbi. Waarmee kan ik je helpen met subsidies in Den Haag?
+        </div>
+        <div className="chatVisualBubble chatVisualUser">
+          Welke subsidies zijn er voor een jongerenproject in Escamp?
+        </div>
+        <div className="chatVisualBubble chatVisualBot">
+          Voor jongerenprojecten in Escamp zijn er meerdere regelingen beschikbaar. Ik zoek ze voor je op…
+        </div>
+      </div>
+      <div className="chatVisualInput">
+        <span>Stel een vraag over subsidies…</span>
+        <div className="chatVisualSend" aria-hidden="true">↑</div>
+      </div>
+    </div>
+  )
+}
 
-const STEPS = [
-  {
-    number: '1',
-    title: 'Kies een subsidie',
-    description:
-      'Bekijk de regeling en controleer of je aanvraag past bij de voorwaarden.',
-  },
-  {
-    number: '2',
-    title: 'Vul je aanvraag in',
-    description:
-      'Voeg de benodigde gegevens toe en upload je documenten.',
-  },
-  {
-    number: '3',
-    title: 'Verstuur en volg',
-    description:
-      'Dien in en volg de statusupdates tot het besluit is genomen.',
-  },
-]
+// ── Kaart-visual (decoratief) ─────────────────────────────────────────────────
+function MapVisual() {
+  const DISTRICTS = [
+    'Centrum', 'Escamp', 'Scheveningen', 'Segbroek',
+    'Haagse Hout', 'Laak', 'Loosduinen', 'Leidschenveen-Ypenburg',
+  ]
+  return (
+    <div className="mapVisualCard">
+      <p className="mapVisualLabel">8 stadsdelen</p>
+      <div className="mapVisualGrid">
+        {DISTRICTS.map(d => (
+          <span key={d} className="mapVisualDistrict">{d}</span>
+        ))}
+      </div>
+      <p className="mapVisualSub">Bekijk subsidiedata per wijk op de interactieve kaart</p>
+    </div>
+  )
+}
 
+// ── Pagina ────────────────────────────────────────────────────────────────────
 export default function Home() {
   return (
     <>
       <SiteHeader />
-      <main className="appMain">
+      <main>
 
-        {/* Hero */}
-        <section className="heroSection" aria-label="Introductie">
-          <div className="heroInner">
-            <p className="heroEyebrow">Gemeente Den Haag · KID-Platform</p>
-            <h1>Vind en vraag subsidies aan</h1>
-            <p className="heroLead">
-              Subbi helpt inwoners en organisaties bij het vinden, aanvragen en volgen van
-              subsidies — eenvoudig, snel en overzichtelijk.
+        {/* ── Hero ──────────────────────────────────────────────────── */}
+        <section className="homeHero" aria-label="Introductie">
+          <div className="homeHeroText">
+            <p className="homeEyebrow">Gemeente Den Haag · KID-Platform</p>
+            <h1 className="homeHeroTitle">Vind subsidies voor jouw project</h1>
+            <p className="homeHeroLead">
+              Subbi is de AI-assistent van de gemeente Den Haag. Stel vragen,
+              ontdek beschikbare regelingen en dien digitaal in — alles in één plek.
             </p>
-            <div className="heroActions">
-              <Link className="primaryButton" to="/chatpagina">
-                Begin met chatten
-              </Link>
-              <Link className="secondaryButton" to="/stadsdelen">
-                Bekijk stadsdelenkaart
-              </Link>
+            <div className="homeCtas">
+              <Link className="homeBtnPrimary" to="/chatpagina">Begin met chatten</Link>
+              <Link className="homeBtnOutline" to="/stadsdelen">Bekijk de kaart</Link>
+            </div>
+          </div>
+          <div className="homeHeroVisual" aria-hidden="true">
+            <ChatVisual />
+          </div>
+        </section>
+
+        {/* ── Feature 1: Chatbot ────────────────────────────────────── */}
+        <section className="homeFeature" aria-label="AI-chatassistent">
+          <div className="homeFeatureText">
+            <p className="homeFeatureEyebrow">AI-assistent</p>
+            <h2 className="homeFeatureTitle">Stel vragen, krijg direct antwoord</h2>
+            <p className="homeFeatureLead">
+              Subbi doorzoekt alle beschikbare regelingen van de gemeente Den Haag
+              en geeft je een persoonlijk advies op basis van jouw stadsdeel,
+              doelgroep en activiteit.
+            </p>
+            <ul className="homeFeatureList">
+              <li>Subsidies zoeken op wijk en doelgroep</li>
+              <li>Aanvraagvereisten en bijlagen checken</li>
+              <li>Status van je aanvraag opvragen</li>
+            </ul>
+            <Link className="homeBtnPrimary" to="/chatpagina">Probeer Subbi →</Link>
+          </div>
+          <div className="homeFeatureVisual homeFeatureVisualGreen" aria-hidden="true">
+            <div className="featureVisualInner">
+              <div className="featureStatBlock">
+                <span className="featureStatNumber">50+</span>
+                <span className="featureStatLabel">Subsidieregelingen</span>
+              </div>
+              <div className="featureStatBlock">
+                <span className="featureStatNumber">8</span>
+                <span className="featureStatLabel">Stadsdelen</span>
+              </div>
+              <div className="featureStatBlock">
+                <span className="featureStatNumber">100%</span>
+                <span className="featureStatLabel">Digitaal aanvragen</span>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* Highlights */}
-        <section className="section" id="hoogtepunten" aria-label="Mogelijkheden">
-          <div className="sectionInner">
-            <h2 className="sectionTitle">In één plek geregeld</h2>
-            <p className="sectionLead">
-              Alles wat je nodig hebt rondom subsidieaanvragen, overzichtelijk en transparant.
-            </p>
-            <div className="cardGrid">
-              {HIGHLIGHTS.map(({ title, description }) => (
-                <article key={title} className="card">
-                  <h3 className="cardTitle">{title}</h3>
-                  <p className="cardText">{description}</p>
-                </article>
-              ))}
+        {/* ── Feature 2: Kaart (omgekeerd) ─────────────────────────── */}
+        <section className="homeFeature homeFeatureReversed homeFeatureTinted" aria-label="Stadsdelenkaart">
+          <div className="homeFeatureVisual homeFeatureVisualLight" aria-hidden="true">
+            <div className="featureVisualInner">
+              <MapVisual />
             </div>
+          </div>
+          <div className="homeFeatureText">
+            <p className="homeFeatureEyebrow">Interactieve kaart</p>
+            <h2 className="homeFeatureTitle">Subsidies per stadsdeel in kaart</h2>
+            <p className="homeFeatureLead">
+              Bekijk op de kaart van Den Haag welke subsidies beschikbaar zijn
+              in jouw wijk. Klik op een stadsdeel voor gedetailleerde statistieken
+              en aanvraagcijfers.
+            </p>
+            <ul className="homeFeatureList">
+              <li>Administratieve grenzen rechtstreeks van Open Data Den Haag</li>
+              <li>Aanvragen per jaar en categorie inzichtelijk</li>
+              <li>Toekenningspercentages per stadsdeel</li>
+            </ul>
+            <Link className="homeBtnPrimary" to="/stadsdelen">Bekijk de kaart →</Link>
           </div>
         </section>
 
-        {/* Steps */}
-        <section className="section sectionAlt" id="stappen" aria-label="Stappen">
-          <div className="sectionInner">
-            <h2 className="sectionTitle">Zo werkt het</h2>
-            <p className="sectionLead">Van aanvraag tot besluit, in duidelijke stappen.</p>
-            <ol className="steps">
-              {STEPS.map(({ number, title, description }) => (
-                <li key={number} className="step">
-                  <span className="stepNumber" aria-hidden="true">{number}</span>
-                  <div className="stepBody">
-                    <h3 className="stepTitle">{title}</h3>
-                    <p className="stepText">{description}</p>
+        {/* ── Zo werkt het ──────────────────────────────────────────── */}
+        <section className="homeSteps" aria-label="Stappen">
+          <div className="homeStepsInner">
+            <h2 className="homeStepsTitle">Zo werkt het</h2>
+            <p className="homeStepsLead">Van aanvraag tot besluit in drie stappen.</p>
+            <ol className="homeStepsList">
+              {[
+                { n: '1', t: 'Kies een subsidie', d: 'Bekijk de regeling en controleer of je aanvraag past bij de voorwaarden.' },
+                { n: '2', t: 'Vul je aanvraag in', d: 'Voeg de benodigde gegevens toe en upload je documenten via Subbi.' },
+                { n: '3', t: 'Verstuur en volg', d: 'Dien in en volg statusupdates tot het besluit is genomen.' },
+              ].map(({ n, t, d }) => (
+                <li key={n} className="homeStep">
+                  <span className="homeStepNumber">{n}</span>
+                  <div>
+                    <h3 className="homeStepTitle">{t}</h3>
+                    <p className="homeStepText">{d}</p>
                   </div>
                 </li>
               ))}
             </ol>
+          </div>
+        </section>
+
+        {/* ── CTA-banner ────────────────────────────────────────────── */}
+        <section className="homeBanner" aria-label="Aan de slag">
+          <div className="homeBannerInner">
+            <h2 className="homeBannerTitle">Klaar om te beginnen?</h2>
+            <p className="homeBannerLead">
+              Subbi helpt je stap voor stap door het subsidieproces van de gemeente Den Haag.
+              Gratis, direct beschikbaar, geen registratie nodig.
+            </p>
+            <Link className="homeBannerBtn" to="/chatpagina">Start nu met Subbi</Link>
           </div>
         </section>
 
