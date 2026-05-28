@@ -1,407 +1,454 @@
-
-/* CityOverview page: map + sidebar layout and placeholders (Leaflet-ready) */
+/* CityOverview: kaart + sidebar layout (Den Haag huisstijl) */
 
 .mapLayout {
-	display: grid;
-	grid-template-columns: 1.65fr 1fr;
-	gap: 14px;
-	align-items: start;
+  display: grid;
+  grid-template-columns: 1.65fr 1fr;
+  gap: 16px;
+  align-items: start;
 }
 
 .mapPanel {
-	min-width: 0;
-	display: flex;
-	flex-direction: column;
-	gap: 14px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .mapCanvas {
   height: 520px;
   border: 1px solid var(--border);
-  border-radius: 18px;
-  background: linear-gradient(180deg, var(--surface), var(--bg));
+  border-top: 4px solid var(--dh-groen);
+  border-radius: 2px;
+  background: var(--surface);
   overflow: hidden;
-
-  /* belangrijk voor Leaflet */
   position: relative;
   display: block;
 }
 
 .mapCanvasHint {
-	max-width: 60ch;
-	padding: 18px;
-	text-align: center;
+  max-width: 60ch;
+  padding: 18px;
+  text-align: center;
 }
 
 .mapCanvasTitle {
-	font-family: var(--heading);
-	color: var(--text-h);
-	margin: 0 0 6px;
-	font-size: 18px;
+  font-family: var(--heading);
+  color: var(--text-h);
+  margin: 0 0 6px;
+  font-size: 18px;
 }
 
 .mapCanvasText {
-	margin: 0;
+  margin: 0;
 }
 
 .mapSidebar {
-	display: flex;
-	flex-direction: column;
-	gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
+/* ── Stadsdeel lijst ─────────────────────────────────────────────────── */
+
 .districtList {
-	list-style: none;
-	padding: 0;
-	margin: 12px 0 0;
-	display: flex;
-	flex-direction: column;
-	gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .districtListItem {
-	margin: 0;
+  margin: 0;
 }
 
 .districtButton {
-	width: 100%;
-	text-align: left;
-	border: 1px solid var(--border);
-	border-radius: 10px;
-	padding: 10px 12px;
-	background: var(--bg);
-	color: var(--text-h);
-	font-weight: 600;
-	cursor: pointer;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 8px;
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--border);
+  border-left: 3px solid transparent;
+  border-radius: 2px;
+  padding: 10px 12px;
+  background: var(--bg);
+  color: var(--text-h);
+  font-family: var(--sans);
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: background 120ms ease, border-color 120ms ease;
 }
 
 .districtButton:hover {
-	background: var(--surface);
+  background: var(--dh-groen-licht);
+  border-left-color: var(--dh-groen);
 }
 
 .districtButton:focus-visible {
-	outline: 3px solid var(--accent-bg);
-	outline-offset: 2px;
-	border-color: var(--accent-border);
+  outline: 3px solid var(--dh-oker);
+  outline-offset: 2px;
 }
 
 .districtButtonActive {
-	background: var(--accent-bg);
-	border-color: var(--accent-border);
+  background: var(--dh-groen-licht);
+  border-left-color: var(--dh-groen);
+  color: var(--dh-groen);
 }
 
 .districtButtonName {
-	flex: 1;
+  flex: 1;
 }
 
 .districtButtonBadge {
-	font-size: 12px;
-	font-weight: 400;
-	color: var(--muted);
-	white-space: nowrap;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
+/* ── Statistieken ────────────────────────────────────────────────────── */
+
 .statGrid {
-	margin-top: 14px;
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 10px;
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .statFull {
-	grid-column: 1 / -1;
+  grid-column: 1 / -1;
 }
 
 .stat {
-	border: 1px solid var(--border);
-	background: var(--surface);
-	border-radius: 12px;
-	padding: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 2px;
+  padding: 12px;
 }
 
 .statHighlight {
-	background: var(--accent-bg);
-	border-color: var(--accent-border);
+  background: var(--dh-groen-licht);
+  border-color: rgba(0, 92, 42, 0.3);
 }
 
 .statLabel {
-	margin: 0;
-	font-size: 13px;
-	color: var(--muted);
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  font-family: var(--sans);
 }
 
 .statValue {
-	margin: 6px 0 0;
-	font-family: var(--heading);
-	color: var(--text-h);
-	font-size: 18px;
+  margin: 6px 0 0;
+  font-family: var(--heading);
+  color: var(--text-h);
+  font-size: 18px;
+  font-weight: 700;
 }
 
-/* Grant rate bar */
+/* ── Toekenningsbalk ─────────────────────────────────────────────────── */
+
 .grantBar {
-	position: relative;
-	height: 28px;
-	border-radius: 8px;
-	background: var(--border);
-	overflow: hidden;
-	margin: 12px 0 0;
+  position: relative;
+  height: 28px;
+  border-radius: 2px;
+  background: var(--border);
+  overflow: hidden;
+  margin: 12px 0 0;
 }
 
 .grantBarFill {
-	position: absolute;
-	inset: 0 auto 0 0;
-	background: var(--accent);
-	border-radius: 8px;
-	transition: width 0.4s ease;
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--dh-groen);
+  border-radius: 2px;
+  transition: width 0.4s ease;
 }
 
 .grantBarLabel {
-	position: relative;
-	z-index: 1;
-	padding: 0 10px;
-	font-size: 13px;
-	font-weight: 600;
-	color: #fff;
-	line-height: 28px;
+  position: relative;
+  z-index: 1;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 28px;
+  font-family: var(--sans);
 }
 
-/* Detail name */
+/* ── Detail naam ─────────────────────────────────────────────────────── */
+
 .detailName {
-	margin: 0 0 4px;
-	font-size: 18px;
-	font-weight: 700;
-	color: var(--text-h);
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 700;
+  font-family: var(--heading);
+  color: var(--text-h);
 }
 
-/* Year / category breakdown */
+/* ── Jaar-indeling ───────────────────────────────────────────────────── */
+
 .yearBreakdown {
-	margin-top: 14px;
-	border-top: 1px solid var(--border);
-	padding-top: 12px;
+  margin-top: 14px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
 }
 
 .breakdownTitle {
-	margin: 0 0 8px;
-	font-size: 13px;
-	font-weight: 600;
-	color: var(--muted);
-	text-transform: uppercase;
-	letter-spacing: 0.5px;
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--dh-groen);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  font-family: var(--sans);
 }
 
 .yearRow {
-	display: flex;
-	gap: 8px;
-	align-items: center;
-	padding: 4px 0;
-	font-size: 14px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 0;
+  font-size: 14px;
+  font-family: var(--sans);
 }
 
 .yearLabel {
-	width: 80px;
-	font-weight: 500;
-	color: var(--text-h);
+  width: 80px;
+  font-weight: 600;
+  color: var(--text-h);
 }
 
 .yearCount {
-	flex: 1;
-	color: var(--text);
+  flex: 1;
+  color: var(--text);
 }
 
 .yearGranted {
-	color: var(--accent);
-	font-weight: 500;
+  color: var(--dh-groen);
+  font-weight: 600;
 }
 
-/* API error */
+/* ── API fout ────────────────────────────────────────────────────────── */
+
 .apiError {
-	color: #b91c1c;
-	background: #fef2f2;
-	border: 1px solid #fecaca;
-	border-radius: 10px;
-	padding: 12px 16px;
-	margin-bottom: 16px;
-	font-size: 15px;
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-left: 4px solid #b91c1c;
+  border-radius: 2px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  font-size: 15px;
+  font-family: var(--sans);
 }
+
+/* ── Invoerveld ──────────────────────────────────────────────────────── */
 
 .inputGrid {
-	margin-top: 12px;
+  margin-top: 12px;
 }
 
 .inputField {
-	display: grid;
-	gap: 6px;
+  display: grid;
+  gap: 6px;
 }
 
 .inputLabel {
-	font-size: 14px;
-	color: var(--muted);
+  font-size: 14px;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-weight: 600;
 }
 
 .inputControl {
-	width: 100%;
-	border-radius: 12px;
-	border: 1px solid var(--border);
-	background: var(--bg);
-	padding: 10px 12px;
-	font: inherit;
-	color: var(--text);
-	resize: vertical;
+  width: 100%;
+  border-radius: 2px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  padding: 10px 12px;
+  font: inherit;
+  font-family: var(--sans);
+  color: var(--text);
+  resize: vertical;
+  transition: border-color 120ms ease;
+}
+
+.inputControl:focus {
+  outline: 0;
+  border-color: var(--dh-groen);
+  box-shadow: 0 0 0 3px rgba(0, 92, 42, 0.12);
 }
 
 .placeholderRows {
-	margin-top: 14px;
-	display: grid;
-	gap: 10px;
+  margin-top: 14px;
+  display: grid;
+  gap: 10px;
 }
 
 .placeholderRow {
-	height: 14px;
-	border-radius: 999px;
-	background: var(--border);
+  height: 12px;
+  border-radius: 999px;
+  background: var(--border);
 }
 
-/* ── Chart selection under the map ───────────────────────────────────── */
+/* ── Grafiek-selectie onder de kaart ─────────────────────────────────── */
 
 .mapVisualizations {
-	border: 1px solid var(--border);
-	border-radius: 16px;
-	background: var(--surface);
-	padding: 16px;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--dh-oker);
+  border-radius: 2px;
+  background: var(--surface);
+  padding: 18px;
 }
 
 .visualizationHeader {
-	display: flex;
-	justify-content: space-between;
-	gap: 12px;
-	align-items: flex-start;
-	margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 14px;
 }
 
 .visualizationHeader h2 {
-	margin: 0;
-	font-size: 22px;
-	color: var(--text-h);
+  margin: 0;
+  font-size: 20px;
+  font-family: var(--heading);
+  color: var(--text-h);
 }
 
 .visualizationHeader p {
-	margin: 4px 0 0;
-	color: var(--muted);
-	font-size: 14px;
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 14px;
 }
 
 .visualizationTabs {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px;
-	margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
 }
 
 .visualizationTab {
-	border: 1px solid var(--border);
-	border-radius: 10px;
-	background: var(--bg);
-	color: var(--text-h);
-	padding: 9px 12px;
-	font: inherit;
-	font-size: 14px;
-	font-weight: 600;
-	cursor: pointer;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--bg);
+  color: var(--text-h);
+  padding: 8px 14px;
+  font: inherit;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
 }
 
 .visualizationTab:hover {
-	background: var(--surface);
-	border-color: var(--accent-border);
+  background: var(--dh-groen-licht);
+  border-color: var(--dh-groen);
+  color: var(--dh-groen);
 }
 
 .visualizationTab:focus-visible {
-	outline: 3px solid var(--accent-bg);
-	outline-offset: 2px;
-	border-color: var(--accent-border);
+  outline: 3px solid var(--dh-oker);
+  outline-offset: 2px;
 }
 
 .visualizationTabActive {
-	background: var(--accent-bg);
-	border-color: var(--accent-border);
-	color: var(--accent);
+  background: var(--dh-groen);
+  border-color: var(--dh-groen);
+  color: #ffffff;
+}
+
+.visualizationTabActive:hover {
+  background: var(--dh-groen-donker);
+  border-color: var(--dh-groen-donker);
+  color: #ffffff;
 }
 
 .selectedChart .chartCard {
-	min-height: 320px;
+  min-height: 320px;
 }
 
-/* ── Charts grid ─────────────────────────────────────────────────────── */
+/* ── Grafiek grid ────────────────────────────────────────────────────── */
 
 .chartsGrid {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
 }
 
 .chartCard {
-	border: 1px solid var(--border);
-	border-radius: 16px;
-	background: var(--bg);
-	padding: 20px 20px 16px;
-	display: flex;
-	flex-direction: column;
-	gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--bg);
+  padding: 20px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .chartCardHeader {
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--dh-groen-licht);
 }
 
 .chartCardTitle {
-	margin: 0;
-	font-size: 15px;
-	font-weight: 700;
-	color: var(--text-h);
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: var(--heading);
+  color: var(--text-h);
 }
 
 .chartCardSub {
-	margin: 0;
-	font-size: 13px;
-	color: var(--muted);
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  font-family: var(--sans);
 }
 
 .chartBody {
-	flex: 1;
+  flex: 1;
 }
 
 .chartPlaceholder {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	height: 220px;
-	border: 1px dashed var(--border);
-	border-radius: 12px;
-	background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 220px;
+  border: 1px dashed var(--border);
+  border-radius: 2px;
+  background: var(--surface);
 }
 
 .chartPlaceholder p {
-	font-size: 14px;
-	color: var(--muted);
-	text-align: center;
-	max-width: 26ch;
+  font-size: 14px;
+  color: var(--muted);
+  text-align: center;
+  max-width: 26ch;
+  font-family: var(--sans);
 }
 
+/* ── Responsive ──────────────────────────────────────────────────────── */
+
 @media (max-width: 1024px) {
-	.mapLayout {
-		grid-template-columns: 1fr;
-	}
+  .mapLayout {
+    grid-template-columns: 1fr;
+  }
 
-	.mapCanvas {
-		height: 380px;
-	}
+  .mapCanvas {
+    height: 380px;
+  }
 
-	.chartsGrid {
-		grid-template-columns: 1fr;
-	}
+  .chartsGrid {
+    grid-template-columns: 1fr;
+  }
 }

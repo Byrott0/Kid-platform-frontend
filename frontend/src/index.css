@@ -1,24 +1,32 @@
 :root {
-  --bg: #ffffff;
-  --surface: #f6f8fb;
-  --text: #1f2937;
-  --text-h: #0b1220;
-  --muted: #4b5563;
-  --border: #e5e7eb;
-  --code-bg: #f3f4f6;
+  /* ── Den Haag kleurenpalet ───────────────────────────────────────────── */
+  --dh-groen:         #005C2A; /* PMS 349 - primaire groen */
+  --dh-groen-donker:  #003D1C; /* hover / actief */
+  --dh-groen-licht:   #E6EFE9; /* achtergrond tint */
+  --dh-oker:          #F5A800; /* PMS 110 - accent oker */
+  --dh-oker-donker:   #C88900;
 
-  --accent: #0b6e3d;
-  --accent-bg: rgba(11, 110, 61, 0.1);
-  --accent-border: rgba(11, 110, 61, 0.35);
-  --social-bg: rgba(11, 18, 32, 0.04);
-  --shadow: none;
+  --bg:               #ffffff;
+  --surface:          #F4F6F4;
+  --text:             #2A2A2A;
+  --text-h:           #0A0A0A;
+  --muted:            #5A5A5A;
+  --border:           #C8CEC8;
+  --code-bg:          #F0F4F0;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  --accent:           var(--dh-groen);
+  --accent-bg:        rgba(0, 92, 42, 0.08);
+  --accent-border:    rgba(0, 92, 42, 0.28);
+  --shadow:           none;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
+  /* ── Den Haag typografie ─────────────────────────────────────────────── */
+  /* Gemeente Den Haag gebruikt Arial en Georgia voor digitaal gebruik     */
+  --sans:    Arial, 'Helvetica Neue', Helvetica, sans-serif;
+  --heading: Georgia, 'Times New Roman', Times, serif;
+  --mono:    ui-monospace, Consolas, monospace;
+
+  font: 17px/150% var(--sans);
+  letter-spacing: 0.1px;
   color-scheme: light;
   color: var(--text);
   background: var(--bg);
@@ -58,23 +66,23 @@ body {
 h1,
 h2 {
   font-family: var(--heading);
-  font-weight: 500;
+  font-weight: 700;
   color: var(--text-h);
 }
 
 h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
+  font-size: 52px;
+  letter-spacing: -0.5px;
   margin: 32px 0;
   @media (max-width: 1024px) {
-    font-size: 36px;
+    font-size: 34px;
     margin: 20px 0;
   }
 }
 h2 {
   font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
+  line-height: 120%;
+  letter-spacing: 0;
   margin: 0 0 8px;
   @media (max-width: 1024px) {
     font-size: 20px;
