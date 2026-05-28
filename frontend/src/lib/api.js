@@ -36,7 +36,7 @@ export function test_sendChatMessage(message) {
 }
 
 export function getChatStartMessage() {
-  return request('/chat/start')
+  return request('/chat/start_subsidy')
 }
 
 export function chooseChatOption(optionId) {

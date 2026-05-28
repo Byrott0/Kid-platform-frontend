@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import '../Chatbot.css'
-import subbiLogo from '../assets/ooievaarbot.png'
+import subbiLogo from '../assets/subbi_ai_logo.png'
 import { chooseChatOption, getChatStartMessage, test_sendChatMessage } from '../lib/api.js'
 
 // const starterPrompts = [
@@ -352,15 +352,14 @@ export default function ChatPage() {
         <section className="chatShell" id="chat" aria-label="Chat met Subbi">
           <div className="chatTopbar">
             {/* <button className="modelSelect" type="button">
-              Subbi <span aria-hidden="true">⌄</span>
+              Subbi <span aria-hidden="true">Version: 0.1.0</span>
             </button> */}
-            <span className="modelBadge">Llama 3:2</span>
           </div>
 
           <div className={`chatCanvas ${messages.length === 0 ? 'isEmpty' : ''}`}>
             {messages.length === 0 ? (
               <div className="emptyState">
-                <h1>Waarmee kan ik helpen?</h1>
+                <h2>Klik op + Nieuwe Chat om te beginnen!</h2>
               </div>
             ) : (
               <div className="messageList" aria-live="polite">
