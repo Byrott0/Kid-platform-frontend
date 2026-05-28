@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import leaflet from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { useParams } from 'react-router-dom'
@@ -13,37 +13,33 @@ import {
   StatusStackedChart,
 } from './SubsidyCharts.jsx'
 
-// openstreetmap & stadsdelen config
+// ── Kaartconfiguratie ────────────────────────────────────────────────────────
 
 const TILE_URL = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
 const TILE_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 
-const BASE_STYLE   = { color: 'rgba(11,110,61,0.55)', weight: 2, fillColor: 'rgba(11,110,61,0.22)', fillOpacity: 1 }
-const HOVER_STYLE  = { color: 'rgba(11,110,61,1)',    weight: 3, fillColor: 'rgba(11,110,61,0.32)', fillOpacity: 1 }
-const ACTIVE_STYLE = { color: 'rgba(11,110,61,1)',    weight: 3, fillColor: 'rgba(11,110,61,0.42)', fillOpacity: 1 }
+const STADSDELEN_API =
+  'https://den-haag-opendata.opendatasoft.com/api/explore/v2.1/catalog/datasets/stadsdelen/exports/json'
 
-const DISTRICT_CIRCLES = [
-  { id: 'centrum',                name: 'Centrum',                center: [52.0785, 4.3120], radius: 1450 },
-  { id: 'laak',                   name: 'Laak',                   center: [52.0648, 4.3360], radius: 1150 },
-  { id: 'scheveningen',           name: 'Scheveningen',           center: [52.1040, 4.2860], radius: 1850 },
-  { id: 'segbroek',               name: 'Segbroek',               center: [52.0835, 4.2740], radius: 1400 },
-  { id: 'haagse-hout',            name: 'Haagse Hout',            center: [52.0935, 4.3525], radius: 1450 },
-  { id: 'loosduinen',             name: 'Loosduinen',             center: [52.0550, 4.2540], radius: 1750 },
-  { id: 'escamp',                 name: 'Escamp',                 center: [52.0450, 4.3050], radius: 1950 },
-  { id: 'leidschenveen-ypenburg', name: 'Leidschenveen-Ypenburg', center: [52.0540, 4.3970], radius: 2100 },
-]
+// Den Haag kleurenpalet voor de polygonen
+const BASE_STYLE   = { color: '#005C2A', weight: 2, fillColor: '#005C2A', fillOpacity: 0.12 }
+const HOVER_STYLE  = { color: '#005C2A', weight: 3, fillColor: '#005C2A', fillOpacity: 0.28 }
+const ACTIVE_STYLE = { color: '#003D1C', weight: 3, fillColor: '#005C2A', fillOpacity: 0.40 }
+
+// Zet stadsdeelnaam om naar interne ID (bv. "Haagse Hout" → "haagse-hout")
+function nameToId(name) {
+  return name.toLowerCase().replace(/\s+/g, '-')
+}
 
 const CHART_TABS = [
-  { id: 'trend', label: 'Aanvragen per jaar' },
+  { id: 'trend',    label: 'Aanvragen per jaar' },
   { id: 'category', label: 'Per categorie' },
-  { id: 'per100', label: 'Per 100 inwoners' },
-  { id: 'status', label: 'Status per jaar' },
+  { id: 'per100',   label: 'Per 100 inwoners' },
+  { id: 'status',   label: 'Status per jaar' },
 ]
 
-// ---------------------------------------------------------------------------
-// Sub-components
-// ---------------------------------------------------------------------------
+// ── Sub-componenten ──────────────────────────────────────────────────────────
 
 function Stat({ label, value, highlight }) {
   return (
@@ -56,7 +52,6 @@ function Stat({ label, value, highlight }) {
 
 function fmt(n)    { return n == null ? '—' : n.toLocaleString('nl-NL') }
 function fmtEur(n) { return n == null ? '—' : `€ ${Math.round(n).toLocaleString('nl-NL')}` }
-function fmtPct(n) { return n == null ? '—' : `${n}%` }
 
 function GrantRate({ granted, total }) {
   if (!total) return null
@@ -86,7 +81,9 @@ function DistrictDetail({ data, loading }) {
         <div role="listitem"><Stat label="Toegekend"           value={fmt(data.granted)} /></div>
         <div role="listitem"><Stat label="Afgewezen"           value={fmt(data.rejected)} /></div>
         <div role="listitem"><Stat label="In behandeling"      value={fmt(data.pending)} /></div>
-        <div role="listitem" className="statFull"><Stat label="Totaal toegekend bedrag" value={fmtEur(data.total_granted_amount)} /></div>
+        <div role="listitem" className="statFull">
+          <Stat label="Totaal toegekend bedrag" value={fmtEur(data.total_granted_amount)} />
+        </div>
       </div>
 
       {data.by_year?.length > 0 && (
@@ -118,22 +115,32 @@ function DistrictDetail({ data, loading }) {
   )
 }
 
+// ── Hoofdcomponent ───────────────────────────────────────────────────────────
+
 export default function CityOverview() {
   const { districtId } = useParams()
-  const [allDistricts, setAllDistricts]         = useState([])
-  const [activeDistrictId, setActiveDistrictId] = useState(districtId ?? null)
+
+  // Backend subsidiedata
+  const [allDistricts, setAllDistricts]           = useState([])
+  const [activeDistrictId, setActiveDistrictId]   = useState(districtId ?? null)
   const [hoveredDistrictId, setHoveredDistrictId] = useState(null)
-  const [detailData, setDetailData]             = useState(null)
-  const [detailLoading, setDetailLoading]       = useState(false)
-  const [listError, setListError]               = useState(null)
-  const [cityTrend, setCityTrend]               = useState([])
-  const [activeChart, setActiveChart]           = useState('trend')
+  const [detailData, setDetailData]               = useState(null)
+  const [detailLoading, setDetailLoading]         = useState(false)
+  const [listError, setListError]                 = useState(null)
+  const [cityTrend, setCityTrend]                 = useState([])
+  const [activeChart, setActiveChart]             = useState('trend')
+
+  // Open data stadsdelen geodata
+  const [geoData, setGeoData]     = useState([])   // array van API-items
+  const [geoError, setGeoError]   = useState(null)
+  const [mapReady, setMapReady]   = useState(false) // wordt true nadat Leaflet is geïnitialiseerd
 
   const activeDistrictIdRef = useRef(null)
   const mapDivRef           = useRef(null)
   const mapRef              = useRef(null)
   const layersRef           = useRef(new Map())
 
+  // Sync URL-param naar state
   useEffect(() => {
     if (districtId) {
       activeDistrictIdRef.current = districtId
@@ -141,7 +148,7 @@ export default function CityOverview() {
     }
   }, [districtId])
 
-  // Fetch overview list + city trend once
+  // Haal subsidiedata + stadsdeeltrend op van eigen backend
   useEffect(() => {
     getDistricts()
       .then(setAllDistricts)
@@ -152,7 +159,18 @@ export default function CityOverview() {
       .catch(() => {})
   }, [])
 
-  // Fetch detail when active district changes
+  // Haal echte polygoondata op van Den Haag Open Data
+  useEffect(() => {
+    fetch(STADSDELEN_API)
+      .then(r => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`)
+        return r.json()
+      })
+      .then(setGeoData)
+      .catch(() => setGeoError('Kan kaartgrenzen niet laden van Den Haag Open Data.'))
+  }, [])
+
+  // Haal detail op wanneer actief stadsdeel wijzigt
   useEffect(() => {
     if (!activeDistrictId) { setDetailData(null); return }
     setDetailLoading(true)
@@ -161,28 +179,52 @@ export default function CityOverview() {
       .catch(() => setDetailLoading(false))
   }, [activeDistrictId])
 
-  const districtCircles = useMemo(() => DISTRICT_CIRCLES, [])
-
-  // Init Leaflet map
+  // ── Effect A: initialiseer de basiskaart (één keer) ─────────────────────
   useEffect(() => {
     if (!mapDivRef.current || mapRef.current) return
 
-    const map = leaflet.map(mapDivRef.current, { zoomControl: true }).setView([52.0705, 4.3007], 12)
-    mapRef.current = map
+    const map = leaflet
+      .map(mapDivRef.current, { zoomControl: true })
+      .setView([52.0705, 4.3007], 12)
 
+    mapRef.current = map
     leaflet.tileLayer(TILE_URL, { attribution: TILE_ATTRIBUTION, maxZoom: 19 }).addTo(map)
+    setMapReady(true)
+
+    return () => {
+      layersRef.current.clear()
+      map.remove()
+      mapRef.current = null
+      setMapReady(false)
+    }
+  }, [])
+
+  // ── Effect B: voeg GeoJSON-polygonen toe zodra kaart + data klaar zijn ───
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !geoData.length) return
 
     const layers = layersRef.current
 
+    // Verwijder bestaande polygoonlagen
+    layers.forEach(l => l.remove())
+    layers.clear()
+
     const bounds = leaflet.latLngBounds([])
 
-    districtCircles.forEach(({ id, name, center, radius }) => {
-      const layer = leaflet.circle(center, { ...BASE_STYLE, radius })
+    geoData.forEach(item => {
+      const id   = nameToId(item.stadsdeelnaam)
+      const name = item.stadsdeelnaam
+
+      // geo_shape is al een GeoJSON Feature
+      const layer = leaflet
+        .geoJSON(item.geo_shape, { style: () => ({ ...BASE_STYLE }) })
         .bindTooltip(name, { direction: 'top', sticky: true })
         .addTo(map)
 
       layers.set(id, layer)
-      bounds.extend(layer.getBounds())
+
+      try { bounds.extend(layer.getBounds()) } catch { /* lege geometrie */ }
 
       layer.on('mouseover', () => {
         layer.setStyle(HOVER_STYLE)
@@ -196,28 +238,41 @@ export default function CityOverview() {
       layer.on('click', () => {
         activeDistrictIdRef.current = id
         setActiveDistrictId(id)
-        map.fitBounds(layer.getBounds(), { padding: [40, 40] })
+        try { map.fitBounds(layer.getBounds(), { padding: [40, 40] }) } catch { /* ignore */ }
         layers.forEach((l, key) => l.setStyle(key === id ? ACTIVE_STYLE : BASE_STYLE))
       })
     })
 
-    try { map.fitBounds(bounds, { padding: [20, 20] }) } catch { /* ignore */ }
+    // Pas de kaart aan zodat alle stadsdelen zichtbaar zijn
+    try {
+      if (bounds.isValid()) map.fitBounds(bounds, { padding: [20, 20] })
+    } catch { /* ignore */ }
 
-    return () => { layers.clear(); map.remove(); mapRef.current = null }
-  }, [districtCircles])
+    // Als er al een actief stadsdeel is, pas stijl toe
+    if (activeDistrictIdRef.current) {
+      const active = layers.get(activeDistrictIdRef.current)
+      if (active) active.setStyle(ACTIVE_STYLE)
+    }
+  }, [mapReady, geoData])
 
+  // Zoom naar stadsdeel en activeer het
   function zoomToDistrict(id) {
     const map   = mapRef.current
     const layer = layersRef.current.get(id)
     if (!map || !layer) return
     activeDistrictIdRef.current = id
     setActiveDistrictId(id)
-    map.fitBounds(layer.getBounds(), { padding: [20, 20] })
+    try { map.fitBounds(layer.getBounds(), { padding: [20, 20] }) } catch { /* ignore */ }
     layersRef.current.forEach((l, key) => l.setStyle(key === id ? ACTIVE_STYLE : BASE_STYLE))
   }
 
-  const hoveredDistrict = allDistricts.find(d => d.id === hoveredDistrictId) ?? null
-  const activeDistrict  = allDistricts.find(d => d.id === activeDistrictId)  ?? null
+  // Sidebar-lijst: gebruik backend-data als beschikbaar, anders namen uit geo-API
+  const sidebarDistricts = allDistricts.length
+    ? allDistricts
+    : geoData.map(item => ({ id: nameToId(item.stadsdeelnaam), name: item.stadsdeelnaam }))
+
+  const hoveredDistrict = sidebarDistricts.find(d => d.id === hoveredDistrictId) ?? null
+  const activeDistrict  = sidebarDistricts.find(d => d.id === activeDistrictId)  ?? null
 
   const selectedChart = {
     trend: (
@@ -259,11 +314,12 @@ export default function CityOverview() {
             </div>
 
             {listError && <p className="apiError">{listError}</p>}
+            {geoError  && <p className="apiError">{geoError}</p>}
 
             <div className="mapLayout">
-              {/* Map */}
+              {/* Kaart */}
               <div className="mapPanel" aria-label="Kaartcontainer">
-                <div className="mapCanvas" ref={mapDivRef} aria-label="OpenStreetMap kaart" />
+                <div className="mapCanvas" ref={mapDivRef} aria-label="OpenStreetMap kaart van Den Haag" />
 
                 <section className="mapVisualizations" aria-label="Visualisaties">
                   <div className="visualizationHeader">
@@ -298,15 +354,14 @@ export default function CityOverview() {
                 </section>
               </div>
 
-              {/* Sidebar */}
+              {/* Zijbalk */}
               <aside className="mapSidebar" aria-label="Stadsdelen en details">
 
-                {/* District list */}
                 <section className="card" aria-label="Stadsdelen">
                   <h2 className="cardTitle">Stadsdelen</h2>
                   <p className="cardText">Klik om in te zoomen en statistieken te zien.</p>
                   <ul className="districtList">
-                    {allDistricts.map(d => (
+                    {sidebarDistricts.map(d => (
                       <li key={d.id} className="districtListItem">
                         <button
                           type="button"
@@ -318,14 +373,15 @@ export default function CityOverview() {
                           onClick={() => zoomToDistrict(d.id)}
                         >
                           <span className="districtButtonName">{d.name}</span>
-                          <span className="districtButtonBadge">{d.total_applications} aanvr.</span>
+                          {d.total_applications != null && (
+                            <span className="districtButtonBadge">{d.total_applications} aanvr.</span>
+                          )}
                         </button>
                       </li>
                     ))}
                   </ul>
                 </section>
 
-                {/* Detail panel */}
                 <section className="card" aria-label="Statistieken stadsdeel">
                   <h2 className="cardTitle">
                     {hoveredDistrict ? `Hover: ${hoveredDistrict.name}` : 'Details'}

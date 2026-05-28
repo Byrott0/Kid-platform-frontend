@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
+import denHaagLogo from '../assets/dhbargemeente.png'
 
 const DISTRICTS = [
   { id: 'centrum', name: 'Centrum' },
@@ -27,8 +28,15 @@ export function SiteHeader() {
     <header className="siteHeader">
       <div className="siteHeaderInner">
         <Link className="siteBrand" to="/">
-          <span className="siteBrandTitle">Subbi - Jouw AI-subsidieassistent</span>
-          <span className="siteBrandSub">KID-Platform · Gemeente Den Haag</span>
+          <img
+            className="siteBrandLogo"
+            src={denHaagLogo}
+            alt="Gemeente Den Haag"
+          />
+          <div className="siteBrandText">
+            <span className="siteBrandTitle">Subbi — AI-subsidieassistent</span>
+            <span className="siteBrandSub">KID-Platform · Gemeente Den Haag</span>
+          </div>
         </Link>
 
         <nav className="siteNav" aria-label="Hoofdnavigatie">
@@ -44,7 +52,7 @@ export function SiteHeader() {
               aria-label="Stadsdelen subpagina's"
             >
               <div className="districtNavMenuHeader">
-                <span className="districtNavEyebrow">Den Haag</span>
+                <span className="districtNavEyebrow">Gemeente Den Haag</span>
                 <strong>Ga direct naar een stadsdeel</strong>
               </div>
               <div className="districtNavGrid">
