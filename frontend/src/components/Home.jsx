@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import subbiLogo from '../assets/ooievaarbot.png'
+import subbiLogo from '../assets/subbi_ai_logo.png'
 import { SiteFooter, SiteHeader } from './SiteChrome.jsx'
 
 // ── Chat-preview (decoratief, niet interactief) ───────────────────────────────
@@ -143,9 +143,9 @@ export default function Home() {
             <p className="homeStepsLead">Van aanvraag tot besluit in drie stappen.</p>
             <ol className="homeStepsList">
               {[
-                { n: '1', t: 'Kies een subsidie', d: 'Bekijk de regeling en controleer of je aanvraag past bij de voorwaarden.' },
-                { n: '2', t: 'Vul je aanvraag in', d: 'Voeg de benodigde gegevens toe en upload je documenten via Subbi.' },
-                { n: '3', t: 'Verstuur en volg', d: 'Dien in en volg statusupdates tot het besluit is genomen.' },
+                { n: '1', t: 'Bekijk de stadsdelen', d: 'Vind alle informatie per stadsdeel van de gemeente Den Haag.' },
+                { n: '2', t: 'Kies een subsidie', d: 'Begin met het vinden van je subsidie via ons interactieve keuzemenu.' },
+                { n: '3', t: 'Selecteer en chat', d: 'Na je keuze ga naar de verwezen subsidieregeling van de keuzemenu en typ je daarna los met Subbi!' },
               ].map(({ n, t, d }) => (
                 <li key={n} className="homeStep">
                   <span className="homeStepNumber">{n}</span>

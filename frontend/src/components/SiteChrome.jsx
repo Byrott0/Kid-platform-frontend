@@ -118,9 +118,9 @@ export function SiteFooter() {
       </div>
       <div className="footerBottom">
         <p className="footerText">
-          © {new Date().getFullYear()} KID-Platform: Subbi · Groep-D &{' '}
-          <a href="https://www.denhaag.nl/" target="_blank" rel="noreferrer" className="footerLink">
-            Gemeente Den Haag
+          © {new Date().getFullYear()} KID-Platform: Subbi-AI · Groep-D van{' '}
+          <a href="https://www.dehaagsehogeschool.nl/" target="_blank" rel="noreferrer" className="footerLink">
+            De Haagse Hogeschool
           </a>
           . Alle rechten voorbehouden.
         </p>
