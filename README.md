@@ -18,7 +18,8 @@ Het vereenvoudigen van het huidige subsidiesysteem, dat te ingewikkeld en onover
 ## Tech Stack
 
 - Frontend: React (Vite)  
-- Backend: Python & Ollama(LLM)  
+- Backend: Python & Ollama(LLM)
+- Database: PostgresQL
 
 ## Gebruik
 
