@@ -1,19 +1,34 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
+export const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
+const REQUEST_TIMEOUT_MS = 30000
 
 async function request(path, options) {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...options?.headers,
-    },
-    ...options,
-  })
+  const controller = new AbortController()
+  const timeoutId = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
 
-  if (!response.ok) {
-    throw new Error(`API request failed: ${response.status}`)
+  try {
+    const response = await fetch(`${API_BASE_URL}${path}`, {
+      headers: {
+        'Content-Type': 'application/json',
+        ...options?.headers,
+      },
+      ...options,
+      signal: controller.signal,
+    })
+
+    if (!response.ok) {
+      throw new Error(`API request failed: ${response.status}`)
+    }
+
+    return response.json()
+  } catch (error) {
+    if (error.name === 'AbortError') {
+      throw new Error('API request timed out')
+    }
+
+    throw error
+  } finally {
+    window.clearTimeout(timeoutId)
   }
-
-  return response.json()
 }
 
 export function getDistricts() {
@@ -28,10 +43,10 @@ export function getCityTrend() {
   return request('/api/city/trend')
 }
 
-export function test_sendChatMessage(message) {
-  return request('/chat/test_message', {
+export function sendChatMessage(message, history = []) {
+  return request('/chat/message_chatbot', {
     method: 'POST',
-    body: JSON.stringify({ message }),
+    body: JSON.stringify({ message, history }),
   })
 }
 

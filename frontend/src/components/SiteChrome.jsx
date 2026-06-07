@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
-import denHaagLogo from '../assets/dhbargemeente.png'
+import denHaagLogo from '../assets/gemeentebubblemessage.png'
 
 const DISTRICTS = [
   { id: 'centrum', name: 'Centrum' },

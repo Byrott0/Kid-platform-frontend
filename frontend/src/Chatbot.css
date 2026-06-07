@@ -275,9 +275,12 @@
   line-height: 1.25;
   letter-spacing: 0;
   font-weight: 700;
-  font-family: var(--heading);
+  font-family: arial;
 }
 
+.emptyStateTitle {
+  font-family: arial;
+}
 .messageList {
   width: min(780px, 100%);
   margin: 0 auto;
@@ -462,6 +465,23 @@
   transform: translateY(-2px);
 }
 
+.messageOption:disabled {
+  cursor: wait;
+  opacity: 0.62;
+  transform: none;
+}
+
+.messageOption:disabled:hover,
+.messageOption:disabled:focus-visible {
+  border-color: #dce6e1;
+  background:
+    linear-gradient(90deg, rgba(247, 209, 23, 0.18) 0, rgba(247, 209, 23, 0) 160px),
+    linear-gradient(180deg, #ffffff 0%, #fcfdfc 100%);
+  box-shadow:
+    0 10px 22px rgba(10, 36, 29, 0.06),
+    0 1px 2px rgba(10, 36, 29, 0.05);
+}
+
 .messageOption:hover::before,
 .messageOption:focus-visible::before {
   background:
@@ -510,8 +530,10 @@
   resize: none;
   border: 0;
   outline: 0;
+  height: 36px;
   min-height: 36px;
   max-height: 160px;
+  overflow-y: auto;
   padding: 8px 2px;
   font: inherit;
   font-family: var(--sans);
@@ -519,6 +541,24 @@
   line-height: 1.4;
   color: var(--text-h);
   background: transparent;
+  scrollbar-gutter: stable;
+}
+
+.chatComposer textarea::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chatComposer textarea::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.chatComposer textarea::-webkit-scrollbar-thumb {
+  background: rgba(0, 92, 42, 0.24);
+  border-radius: 999px;
+}
+
+.chatComposer textarea::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 92, 42, 0.38);
 }
 
 .chatComposer textarea::placeholder {
@@ -560,6 +600,15 @@
 
 .sendButton:hover {
   background: var(--dh-groen-donker);
+}
+
+.sendButton:disabled {
+  cursor: wait;
+  opacity: 0.58;
+}
+
+.sendButton:disabled:hover {
+  background: var(--dh-groen);
 }
 
 .sendButton svg {
@@ -634,10 +683,15 @@
 
   .emptyState {
     margin-top: -48px;
+    font-family: arial;
   }
 
   .emptyState h1 {
     font-size: 26px;
+  }
+
+  .emptyStateTitle {
+    font-family: arial;
   }
 
   .composerDock {
