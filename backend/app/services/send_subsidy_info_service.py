@@ -1,16 +1,158 @@
-from sqlalchemy import text
-from sqlalchemy.orm import Session
-
 from app.services.district_service import DistrictService, district_service
 
-
 class SubsidyInfoService:
+    search_stop_words = {
+        "aan",
+        "als",
+        "bij",
+        "de",
+        "een",
+        "en",
+        "er",
+        "graag",
+        "hallo",
+        "help",
+        "helpen",
+        "het",
+        "hoe",
+        "ik",
+        "in",
+        "is",
+        "je",
+        "kan",
+        "kun",
+        "kunt",
+        "kost",
+        "me",
+        "mijn",
+        "nodig",
+        "of",
+        "om",
+        "op",
+        "subsidie",
+        "subsidies",
+        "te",
+        "voor",
+        "wat",
+        "welke",
+        "wil",
+        "zijn",
+    }
     
     subsidies_overview_url = "https://www.denhaag.nl/nl/subsidies/"
     subsidy_portal_info_url = "https://www.denhaag.nl/nl/subsidies/uitleg-bij-het-subsidieportaal/"
+    social_initiatives_application_form_url = "/api/downloads/sociale-initiatieven-aanvraagformulier"
 
     def __init__(self, district_service: DistrictService):
         self.district_service = district_service
+
+    def get_subsidy_topics(self) -> list[dict]:
+        return [
+            {
+                "id": topic_id,
+                "label": topic["label"],
+                "title": topic["title"],
+                "url": topic["url"],
+                "for_who": topic["for_who"],
+                "summary": topic["summary"],
+                "documents": topic["documents"],
+                "download_url": topic.get("download_url"),
+            }
+            for topic_id, topic in self.subsidy_topics.items()
+        ]
+
+    def find_subsidies_by_topic(self, query: str) -> list[dict]:
+        normalized_query = query.lower()
+        search_terms = [
+            word.strip(".,?!:;()[]{}\"'")
+            for word in normalized_query.split()
+        ]
+        search_terms = [
+            word
+            for word in search_terms
+            if len(word) > 2 and word not in self.search_stop_words
+        ]
+
+        if not search_terms:
+            return []
+
+        matched_topics = []
+
+        if "sociale initiatieven" in normalized_query:
+            welzijn_topic = self.subsidy_topics["welzijn"]
+            return [
+                {
+                    "id": "welzijn",
+                    "label": welzijn_topic["label"],
+                    "title": welzijn_topic["title"],
+                    "url": welzijn_topic["url"],
+                    "for_who": welzijn_topic["for_who"],
+                    "summary": welzijn_topic["summary"],
+                    "documents": welzijn_topic["documents"],
+                    "download_url": welzijn_topic.get("download_url"),
+                }
+            ]
+
+        if "wijk" in normalized_query:
+            welzijn_topic = self.subsidy_topics["welzijn"]
+            matched_topics.append(
+                {
+                    "id": "welzijn",
+                    "label": welzijn_topic["label"],
+                    "title": welzijn_topic["title"],
+                    "url": welzijn_topic["url"],
+                    "for_who": welzijn_topic["for_who"],
+                    "summary": welzijn_topic["summary"],
+                    "documents": welzijn_topic["documents"],
+                    "download_url": welzijn_topic.get("download_url"),
+                }
+            )
+
+        for topic in self.get_subsidy_topics():
+            if any(existing_topic["id"] == topic["id"] for existing_topic in matched_topics):
+                continue
+
+            searchable_text = " ".join(
+                [
+                    topic["id"],
+                    topic["label"],
+                    topic["title"],
+                    topic["for_who"],
+                    topic["summary"],
+                    " ".join(topic["documents"]),
+                ]
+            ).lower()
+
+            if any(
+                word in searchable_text
+                or any(
+                    len(token) > 2 and (word in token or token in word)
+                    for token in searchable_text.split()
+                )
+                for word in search_terms
+            ):
+                matched_topics.append(topic)
+
+        return matched_topics
+
+    def get_documents_for_subsidy(self, topic_id: str) -> list[str]:
+        topic = self.subsidy_topics.get(topic_id)
+
+        if topic is None:
+            return []
+
+        return topic["documents"]
+
+    def get_allowed_urls(self) -> set[str]:
+        return {
+            self.subsidies_overview_url,
+            self.subsidy_portal_info_url,
+            self.social_initiatives_application_form_url,
+            *[
+                topic["url"]
+                for topic in self.subsidy_topics.values()
+            ],
+        }
 
     subsidy_topics = {
         "jeugd": {
@@ -78,12 +220,14 @@ class SubsidyInfoService:
                 "buurt, wijk of stadsdeel dichter bij elkaar brengen"
             ),
             "documents": [
+                "aanvraagformulier sociale initiatieven in de wijk",
                 "activiteitenplan",
                 "begroting",
                 "gegevens van de organisatie",
                 "onderbouwing van het doel en de doelgroep",
                 "bij eerste aanvraag: KvK-inschrijving, statuten en recent rekeningafschrift",
             ],
+            "download_url": social_initiatives_application_form_url,
         },
         "onderwijs": {
             "label": "Onderwijs",

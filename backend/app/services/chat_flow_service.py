@@ -1,7 +1,7 @@
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.services.subsidy_info_service import SubsidyInfoService, subsidy_info_service
+from app.services.send_subsidy_info_service import SubsidyInfoService, subsidy_info_service
 from app.services.district_service import DistrictService, district_service
 
 class ChatFlowService:
@@ -207,11 +207,19 @@ class ChatFlowService:
             return self._get_unknown_topic_response()
 
         document_lines = [f"- {document}" for document in topic["documents"]]
+        download_url = topic.get("download_url")
+        download_text = (
+            "\n\nDownload het aanvraagformulier hier:\n"
+            f"[Aanvraagformulier sociale initiatieven in de wijk]({download_url})"
+            if download_url
+            else ""
+        )
 
         return {
             "message": (
                 f"Voor {topic['title']} heeft u meestal deze documenten nodig:\n\n"
                 + "\n".join(document_lines)
+                + download_text
                 + "\n\nBekijk de officiële pagina voor de complete en actuele lijst:\n"
                 + topic["url"]
             ),

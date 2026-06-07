@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import '../Chatbot.css'
 import subbiLogo from '../assets/subbi_ai_logo.png'
-import { chooseChatOption, getChatStartMessage, test_sendChatMessage } from '../lib/api.js'
+import { API_BASE_URL, chooseChatOption, getChatStartMessage, sendChatMessage } from '../lib/api.js'
+
 
 // const starterPrompts = [
 //   'Welke subsidies zijn er voor jongerenprojecten?',
@@ -12,6 +13,8 @@ import { chooseChatOption, getChatStartMessage, test_sendChatMessage } from '../
 
 const STORAGE_KEY = 'subbi_conversations'
 const ACTIVE_CHAT_KEY = 'subbi_active_chat'
+const HISTORY_MESSAGE_LIMIT = 8
+const CHAT_INPUT_MIN_HEIGHT = 36
 
 function createConversation(id = crypto.randomUUID()) {
   return {
@@ -28,19 +31,78 @@ function createTitle(message) {
 }
 
 function renderMessageContent(content) {
-  const urlPattern = /(https?:\/\/[^\s]+)/g
+  const textContent = typeof content === 'string' ? content : String(content ?? '')
+  const markdownLinkPattern = /\[([^\]]+)\]\(([^)]+)\)/g
+  const urlPattern = /(https?:\/\/[^\s)]+|\/api\/[^\s)]+)/g
 
-  return content.split(urlPattern).map((part, index) => {
-    if (!part.startsWith('http://') && !part.startsWith('https://')) {
-      return part
+  function normalizeHref(href) {
+    return href.startsWith('/api/') ? `${API_BASE_URL}${href}` : href
+  }
+
+  function renderPlainTextWithLinks(text, keyPrefix) {
+    return text.split(urlPattern).map((part, index) => {
+      if (!part.startsWith('http://') && !part.startsWith('https://') && !part.startsWith('/api/')) {
+        return part
+      }
+
+      const href = normalizeHref(part)
+
+      return (
+        <a href={href} key={`${keyPrefix}-${href}-${index}`} target="_blank" rel="noreferrer">
+          {part}
+        </a>
+      )
+    })
+  }
+
+  const renderedParts = []
+  let lastIndex = 0
+  let match
+
+  while ((match = markdownLinkPattern.exec(textContent)) !== null) {
+    const [fullMatch, label, href] = match
+
+    if (match.index > lastIndex) {
+      renderedParts.push(
+        ...renderPlainTextWithLinks(textContent.slice(lastIndex, match.index), `text-${lastIndex}`),
+      )
     }
 
-    return (
-      <a href={part} key={`${part}-${index}`} target="_blank" rel="noreferrer">
-        {part}
-      </a>
+    renderedParts.push(
+      <a href={normalizeHref(href)} key={`${href}-${match.index}`} target="_blank" rel="noreferrer">
+        {label}
+      </a>,
     )
-  })
+    lastIndex = match.index + fullMatch.length
+  }
+
+  if (lastIndex < textContent.length) {
+    renderedParts.push(
+      ...renderPlainTextWithLinks(textContent.slice(lastIndex), `text-${lastIndex}`),
+    )
+  }
+
+  return renderedParts
+}
+
+function getApiText(data, key, fallbackMessage) {
+  const value = data?.[key]
+
+  if (typeof value === 'string' && value.trim()) {
+    return value.trim()
+  }
+
+  return fallbackMessage
+}
+
+function createChatHistory(messages) {
+  return messages
+    .filter((message) => ['user', 'assistant'].includes(message.role) && message.content)
+    .slice(-HISTORY_MESSAGE_LIMIT)
+    .map((message) => ({
+      role: message.role,
+      content: message.content,
+    }))
 }
 
 function loadConversations() {
@@ -71,6 +133,7 @@ function loadConversations() {
 
 export default function ChatPage() {
   const [conversations, setConversations] = useState(loadConversations)
+  const chatInputRef = useRef(null)
   const [activeConversationId, setActiveConversationId] = useState(() => {
     const savedActiveChat = localStorage.getItem(ACTIVE_CHAT_KEY)
     const savedConversationExists = conversations.some(
@@ -98,12 +161,22 @@ export default function ChatPage() {
   }, [activeConversationId])
 
   useEffect(() => {
-    if (!activeConversation || activeConversation.flowStarted || activeConversation.messages.length > 0) {
+    resizeChatInput()
+  }, [input])
+
+  function resizeChatInput() {
+    const textarea = chatInputRef.current
+
+    if (!textarea) {
       return
     }
 
-    startChatFlow(activeConversation.id)
-  }, [activeConversation])
+    textarea.style.height = `${CHAT_INPUT_MIN_HEIGHT}px`
+
+    if (input) {
+      textarea.style.height = `${Math.max(CHAT_INPUT_MIN_HEIGHT, textarea.scrollHeight)}px`
+    }
+  }
 
   function updateConversation(conversationId, update) {
     setConversations((currentConversations) => currentConversations.map((conversation) => {
@@ -115,10 +188,57 @@ export default function ChatPage() {
     }))
   }
 
+  function startFreeChat() {
+    if (!activeConversation || activeConversation.messages.length > 0) {
+      return
+    }
+
+    updateConversation(activeConversation.id, (conversation) => ({
+      ...conversation,
+      title: 'Vrij chatten',
+      flowStarted: true,
+      error: '',
+      messages: [
+        {
+          id: crypto.randomUUID(),
+          role: 'user',
+          content: 'Begin met chatten',
+          options: [],
+        },
+        {
+          id: crypto.randomUUID(),
+          role: 'assistant',
+          content: 'Je kunt nu vrij met Subbi chatten. Vertel kort waar je subsidie voor zoekt, dan denk ik met je mee.',
+          options: [],
+        },
+      ],
+    }))
+  }
+
+  function startInteractiveMenu() {
+    if (!activeConversation || activeConversation.messages.length > 0) {
+      return
+    }
+
+    updateConversation(activeConversation.id, (conversation) => ({
+      ...conversation,
+      title: 'Interactief keuzemenu',
+      messages: [
+        {
+          id: crypto.randomUUID(),
+          role: 'user',
+          content: 'Interactief keuzemenu',
+          options: [],
+        },
+      ],
+    }))
+    startChatFlow(activeConversation.id)
+  }
+
   async function sendMessage(messageText = input) {
     const trimmedMessage = messageText.trim()
 
-    if (!trimmedMessage || sendingConversationId) {
+    if (!trimmedMessage || sendingConversationId === activeConversationId) {
       return
     }
 
@@ -129,21 +249,36 @@ export default function ChatPage() {
     }
 
     const conversationId = activeConversationId
+    const conversation = conversations.find(
+      (currentConversation) => currentConversation.id === conversationId,
+    )
+    const chatHistory = createChatHistory(conversation?.messages ?? [])
 
-    updateConversation(conversationId, (conversation) => ({
-      ...conversation,
-      title: conversation.messages.length === 0 ? createTitle(trimmedMessage) : conversation.title,
-      messages: [
-        ...conversation.messages,
-        userMessage,
-      ],
-      error: '',
+    setConversations((currentConversations) => currentConversations.map((conversation) => {
+      if (conversation.id !== conversationId) {
+        return conversation
+      }
+
+      return {
+        ...conversation,
+        title: conversation.messages.length === 0 ? createTitle(trimmedMessage) : conversation.title,
+        messages: [
+          ...conversation.messages,
+          userMessage,
+        ],
+        error: '',
+      }
     }))
     setInput('')
     setSendingConversationId(conversationId)
 
     try {
-      const data = await test_sendChatMessage(trimmedMessage)
+      const data = await sendChatMessage(trimmedMessage, chatHistory)
+      const assistantResponse = getApiText(
+        data,
+        'response',
+        'Subbi kreeg geen leesbaar antwoord terug. Probeer je vraag opnieuw of stel hem iets korter.',
+      )
 
       updateConversation(conversationId, (conversation) => ({
         ...conversation,
@@ -152,7 +287,7 @@ export default function ChatPage() {
           {
             id: crypto.randomUUID(),
             role: 'assistant',
-            content: data.response,
+            content: assistantResponse,
             options: [],
           },
         ],
@@ -188,6 +323,11 @@ export default function ChatPage() {
 
     try {
       const data = await getChatStartMessage()
+      const startMessage = getApiText(
+        data,
+        'message',
+        'Subbi kon geen startbericht ophalen. Probeer opnieuw of begin met vrij chatten.',
+      )
 
       updateConversation(conversationId, (conversation) => ({
         ...conversation,
@@ -196,8 +336,8 @@ export default function ChatPage() {
           {
             id: crypto.randomUUID(),
             role: 'assistant',
-            content: data.message,
-            options: data.options || [],
+            content: startMessage,
+            options: Array.isArray(data.options) ? data.options : [],
           },
         ],
       }))
@@ -210,7 +350,15 @@ export default function ChatPage() {
   }
 
   async function handleOptionClick(option) {
-    if (sendingConversationId) {
+    if (sendingConversationId === activeConversationId) {
+      return
+    }
+
+    if (!option?.id || !option?.label) {
+      updateConversation(activeConversationId, (conversation) => ({
+        ...conversation,
+        error: 'Deze keuze kon niet worden verwerkt. Probeer een andere keuze of start een nieuwe chat.',
+      }))
       return
     }
 
@@ -234,6 +382,11 @@ export default function ChatPage() {
 
     try {
       const data = await chooseChatOption(option.id)
+      const assistantMessage = getApiText(
+        data,
+        'message',
+        'Subbi kreeg geen leesbaar antwoord op deze keuze. Probeer een andere keuze of stel je vraag vrij in de chat.',
+      )
 
       updateConversation(conversationId, (conversation) => ({
         ...conversation,
@@ -242,8 +395,8 @@ export default function ChatPage() {
           {
             id: crypto.randomUUID(),
             role: 'assistant',
-            content: data.message,
-            options: data.options || [],
+            content: assistantMessage,
+            options: Array.isArray(data.options) ? data.options : [],
           },
         ],
       }))
@@ -359,7 +512,25 @@ export default function ChatPage() {
           <div className={`chatCanvas ${messages.length === 0 ? 'isEmpty' : ''}`}>
             {messages.length === 0 ? (
               <div className="emptyState">
-                <h2>Klik op + Nieuwe Chat om te beginnen!</h2>
+                <h2 className="emptyStateTitle">Hoe wil je starten?</h2>
+                <div className="messageOptions">
+                  <button
+                    className="messageOption"
+                    type="button"
+                    disabled={isSending}
+                    onClick={startInteractiveMenu}
+                  >
+                    Interactief keuzemenu
+                  </button>
+                  <button
+                    className="messageOption"
+                    type="button"
+                    disabled={isSending}
+                    onClick={startFreeChat}
+                  >
+                    Begin met chatten
+                  </button>
+                </div>
               </div>
             ) : (
               <div className="messageList" aria-live="polite">
@@ -370,7 +541,7 @@ export default function ChatPage() {
                   >
                     <div className="messageAvatar" aria-hidden="true">
                       {message.role === 'user' ? (
-                        'J'
+                        'U'
                       ) : (
                         <img src={subbiLogo} alt="" />
                       )}
@@ -385,6 +556,7 @@ export default function ChatPage() {
                               className="messageOption"
                               key={option.id}
                               type="button"
+                              disabled={isSending}
                               onClick={() => handleOptionClick(option)}
                             >
                               {option.label}
@@ -429,6 +601,7 @@ export default function ChatPage() {
                 {/* + */}
               </button>
               <textarea
+                ref={chatInputRef}
                 id="chatInput"
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
@@ -436,7 +609,7 @@ export default function ChatPage() {
                 placeholder="Stel een vraag over subsidies..."
                 rows="1"
               />
-              <button className="sendButton" type="submit" aria-label="Verstuur bericht">
+              <button className="sendButton" type="submit" aria-label="Verstuur bericht" disabled={isSending}>
                 <svg aria-hidden="true" viewBox="0 0 24 24">
                   <path d="M12 5l7 7-1.4 1.4-4.6-4.6V20h-2V8.8l-4.6 4.6L5 12l7-7z" />
                 </svg>
