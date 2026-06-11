@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import denHaagLogo from '../assets/dhbargemeente.png'
 import { ArrowRight } from './icons.jsx'
@@ -27,14 +28,37 @@ function NavLink({ to, children, matchPrefix = false }) {
 }
 
 export function SiteHeader() {
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    let raf = 0
+    const onScroll = () => {
+      if (raf) return
+      raf = requestAnimationFrame(() => {
+        raf = 0
+        // Hysterese rond 40px zodat de class niet flikkert.
+        setScrolled((prev) => {
+          const y = window.scrollY
+          if (!prev && y > 40) return true
+          if (prev && y < 24) return false
+          return prev
+        })
+      })
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    onScroll()
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(raf)
+    }
+  }, [])
+
   return (
-    <header className="siteHeader">
+    <header className={`siteHeader${scrolled ? ' isScrolled' : ''}`}>
       <div className="siteHeaderInner">
         <Link className="siteBrand" to="/">
           <img className="siteBrandLogo" src={denHaagLogo} alt="Gemeente Den Haag" />
           <span className="siteBrandText">
-            <span className="siteBrandTitle">Subbi</span>
-            <span className="siteBrandSub">AI-subsidieassistent</span>
           </span>
         </Link>
 

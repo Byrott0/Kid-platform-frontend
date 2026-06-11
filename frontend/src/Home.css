@@ -41,6 +41,7 @@
 ══════════════════════════════════════════════════════════════════════ */
 
 .hero {
+  position: relative;
   background:
     radial-gradient(1200px 480px at 78% -8%, rgba(29, 107, 63, 0.06), transparent 60%),
     var(--white);
@@ -48,7 +49,23 @@
   overflow: hidden;
 }
 
+/* Fijn dot-grid op lage opacity met fade-out masker; krijgt parallax */
+.heroPattern {
+  position: absolute;
+  inset: -10% -5% 0;
+  z-index: 0;
+  background-image: radial-gradient(rgba(29, 107, 63, 0.12) 1px, transparent 1.6px);
+  background-size: 26px 26px;
+  opacity: 0.55;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 78%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 78%);
+  animation: patternDrift 42s linear infinite;
+}
+
 .heroInner {
+  position: relative;
+  z-index: 1;
   max-width: var(--max-w);
   margin: 0 auto;
   padding: 92px 32px 96px;
@@ -97,13 +114,14 @@
 
 .heroChatGlow {
   position: absolute;
-  inset: -12% -8% -8% -8%;
+  inset: -16% -12% -12% -12%;
   background:
-    radial-gradient(60% 55% at 70% 25%, rgba(29, 107, 63, 0.22), transparent 70%),
-    radial-gradient(50% 45% at 25% 80%, rgba(255, 180, 0, 0.18), transparent 70%);
-  filter: blur(26px);
+    radial-gradient(58% 52% at 70% 22%, rgba(29, 107, 63, 0.28), transparent 70%),
+    radial-gradient(52% 46% at 24% 82%, rgba(255, 180, 0, 0.20), transparent 72%);
+  filter: blur(64px);
   z-index: 0;
   pointer-events: none;
+  animation: glowBreathe 16s ease-in-out infinite;
 }
 
 .heroChatCard {
@@ -114,6 +132,8 @@
   border-radius: 16px;
   box-shadow: var(--shadow-xl);
   overflow: hidden;
+  transform-style: preserve-3d;
+  will-change: transform;
 }
 
 .heroChatHeader {
@@ -182,8 +202,10 @@
 
 .heroChatBody {
   padding: 18px;
+  min-height: 204px;            /* reserveer ruimte → geen layout-shift */
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;    /* berichten groeien van onderaf */
   gap: 11px;
   background:
     radial-gradient(120% 80% at 50% 0%, var(--green-25), var(--white) 70%);
@@ -275,12 +297,33 @@
 ══════════════════════════════════════════════════════════════════════ */
 
 .statsBand {
+  position: relative;
+  overflow: hidden;
   background:
     radial-gradient(900px 380px at 15% 0%, rgba(255, 255, 255, 0.06), transparent 60%),
     linear-gradient(135deg, var(--green-700) 0%, var(--green-900) 100%);
 }
 
+/* Trage diagonale gradient-beweging over de band */
+.statsBand::before {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.07) 48%,
+    rgba(44, 125, 78, 0.18) 60%,
+    transparent 75%
+  );
+  background-size: 220% 220%;
+  animation: gradientShift 16s ease-in-out infinite;
+  pointer-events: none;
+}
+
 .statsInner {
+  position: relative;
+  z-index: 1;
   max-width: var(--max-w);
   margin: 0 auto;
   padding: 60px 32px;
@@ -572,8 +615,11 @@
   text-decoration: none;
   color: var(--ink);
   box-shadow: var(--shadow-sm);
-  transition: transform 170ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 170ms ease, border-color 170ms ease;
+  transition:
+    opacity var(--dur) var(--ease),
+    transform 200ms var(--ease),
+    box-shadow 200ms var(--ease),
+    border-color 200ms var(--ease);
 }
 
 .districtTileName {
@@ -594,7 +640,17 @@
 .districtTile:hover {
   transform: translateY(-3px);
   border-color: var(--green-500);
-  box-shadow: var(--shadow-md);
+  box-shadow:
+    var(--shadow-md),
+    0 0 0 3px rgba(29, 107, 63, 0.12);
+}
+
+.districtTile:hover .districtTileName {
+  transform: translateX(2px);
+}
+
+.districtTileName {
+  transition: transform 200ms var(--ease);
 }
 
 .districtTile:hover svg {
@@ -641,8 +697,10 @@
   border-radius: var(--radius-card);
   padding: 30px 26px 28px;
   box-shadow: var(--shadow-sm);
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 180ms ease;
+  transition:
+    opacity var(--dur) var(--ease),
+    transform 220ms var(--ease),
+    box-shadow 220ms var(--ease);
 }
 
 .stepCard:hover {
@@ -689,12 +747,41 @@
 ══════════════════════════════════════════════════════════════════════ */
 
 .cta {
+  position: relative;
+  overflow: hidden;
   background:
     radial-gradient(800px 360px at 50% -20%, rgba(255, 255, 255, 0.08), transparent 60%),
     linear-gradient(135deg, var(--green-700) 0%, var(--green-900) 100%);
 }
 
+/* Langzaam bewegende glow achter de CTA */
+.ctaGlow {
+  position: absolute;
+  width: 60vw;
+  max-width: 780px;
+  aspect-ratio: 1;
+  left: 50%;
+  top: 50%;
+  background: radial-gradient(circle, rgba(44, 125, 78, 0.55), transparent 62%);
+  filter: blur(70px);
+  pointer-events: none;
+  animation: ctaGlowMove 14s ease-in-out infinite;
+}
+
+/* Fijn dot-grid op zeer lage opacity */
+.ctaGrid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.10) 1px, transparent 1.5px);
+  background-size: 30px 30px;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(70% 70% at 50% 50%, #000, transparent 75%);
+  mask-image: radial-gradient(70% 70% at 50% 50%, #000, transparent 75%);
+}
+
 .ctaInner {
+  position: relative;
+  z-index: 1;
   max-width: 660px;
   margin: 0 auto;
   padding: 92px 32px;
@@ -722,14 +809,17 @@
   background: var(--yellow);
   color: var(--green-900);
   border-color: var(--yellow);
-  box-shadow: var(--shadow-md);
+  animation: ctaPulse 3s var(--ease) infinite;
 }
 
 .ctaButton:hover {
   background: var(--yellow-600);
   border-color: var(--yellow-600);
   transform: translateY(-2px);
-  box-shadow: var(--shadow-lg);
+}
+
+.ctaButton:active {
+  transform: translateY(0);
 }
 
 /* ══════════════════════════════════════════════════════════════════════
@@ -897,4 +987,116 @@
   .districtsGrid { grid-template-columns: 1fr; }
   .homeStatValue { font-size: 52px; }
   .ctaTitle { font-size: 28px; }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   MOTION — scroll-progress, keyframes, bubbels, checkmark-draw
+══════════════════════════════════════════════════════════════════════ */
+
+/* Scroll-progress indicator (onder de gele headerlijn) */
+.scrollProgress {
+  position: fixed;
+  top: 4px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.scrollProgressBar {
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--green-700), var(--green-500));
+}
+
+/* Berichtbubbels + chips verschijnen met fade-in-up */
+.bubbleIn {
+  animation: bubbleIn 0.45s var(--ease) both;
+}
+
+@keyframes bubbleIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Typing-dots */
+/* (basisstijl staat al hoger; hier niets extra nodig) */
+
+/* Checkmark tekent zichzelf in zodra de lijst in beeld komt */
+.drawIcon path {
+  stroke-dasharray: 26;
+  stroke-dashoffset: 26;
+}
+
+.featureListPlain.is-visible .drawIcon path {
+  animation: drawCheck 0.6s var(--ease) forwards;
+}
+
+.featureListPlain.is-visible li:nth-child(1) .drawIcon path { animation-delay: 60ms; }
+.featureListPlain.is-visible li:nth-child(2) .drawIcon path { animation-delay: 160ms; }
+.featureListPlain.is-visible li:nth-child(3) .drawIcon path { animation-delay: 260ms; }
+
+@keyframes drawCheck {
+  to { stroke-dashoffset: 0; }
+}
+
+/* ── Keyframes voor de levende achtergronden ───────────────────────── */
+
+@keyframes glowBreathe {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1);        opacity: 0.85; }
+  50%      { transform: translate3d(2%, -3%, 0) scale(1.08);  opacity: 1; }
+}
+
+@keyframes patternDrift {
+  from { background-position: 0 0; }
+  to   { background-position: 0 260px; }
+}
+
+@keyframes gradientShift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes ctaGlowMove {
+  0%, 100% { transform: translate(-50%, -50%) scale(1);     opacity: 0.8; }
+  50%      { transform: translate(-42%, -58%) scale(1.12);  opacity: 1; }
+}
+
+@keyframes ctaPulse {
+  0%, 100% { box-shadow: 0 8px 22px rgba(255, 180, 0, 0.18); }
+  50%      { box-shadow: 0 10px 40px rgba(255, 180, 0, 0.42); }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   REDUCED MOTION — alle 'levende' lagen rustig zetten
+══════════════════════════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  .heroPattern,
+  .heroChatGlow,
+  .statsBand::before,
+  .ctaGlow,
+  .ctaButton {
+    animation: none !important;
+  }
+
+  .heroChatCard {
+    transform: none !important;
+  }
+
+  .bubbleIn {
+    animation: none !important;
+  }
+
+  .drawIcon path {
+    stroke-dashoffset: 0 !important;
+    animation: none !important;
+  }
+
+  .scrollProgressBar {
+    transition: none !important;
+  }
 }

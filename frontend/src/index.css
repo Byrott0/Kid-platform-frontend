@@ -74,6 +74,10 @@
   --radius-sm:   4px;
   --radius-pill: 999px;
 
+  /* ── Motion-systeem (één bron voor easing + duur) ────────────────── */
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur: 600ms;
+
   /* ── Layout ──────────────────────────────────────────────────────── */
   --max-w: 1180px;
   --header-h: 73px;
@@ -163,15 +167,14 @@ code {
   margin: 0;
 }
 
-/* ── Reveal-animatie (Intersection Observer) ───────────────────────── */
+/* ── Reveal-animatie (enkel element) ───────────────────────────────── */
 
 .reveal {
   opacity: 0;
-  transform: translateY(20px);
+  transform: translateY(24px);
   transition:
-    opacity 400ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
+    opacity var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
 }
 
 .reveal.is-visible {
@@ -179,16 +182,64 @@ code {
   transform: none;
 }
 
+/* ── Stagger: directe kinderen verschijnen na elkaar ───────────────── */
+
+.stagger > *,
+.staggerFast > * {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
+}
+
+.staggerFast > * {
+  transform: translateY(16px);
+}
+
+.stagger.is-visible > *,
+.staggerFast.is-visible > * {
+  opacity: 1;
+  transform: none;
+}
+
+/* Trapsgewijze vertraging — stagger 80ms, staggerFast 40ms */
+.stagger.is-visible > *:nth-child(1)  { transition-delay: 0ms;   }
+.stagger.is-visible > *:nth-child(2)  { transition-delay: 80ms;  }
+.stagger.is-visible > *:nth-child(3)  { transition-delay: 160ms; }
+.stagger.is-visible > *:nth-child(4)  { transition-delay: 240ms; }
+.stagger.is-visible > *:nth-child(5)  { transition-delay: 320ms; }
+.stagger.is-visible > *:nth-child(6)  { transition-delay: 400ms; }
+
+.staggerFast.is-visible > *:nth-child(1) { transition-delay: 0ms;   }
+.staggerFast.is-visible > *:nth-child(2) { transition-delay: 40ms;  }
+.staggerFast.is-visible > *:nth-child(3) { transition-delay: 80ms;  }
+.staggerFast.is-visible > *:nth-child(4) { transition-delay: 120ms; }
+.staggerFast.is-visible > *:nth-child(5) { transition-delay: 160ms; }
+.staggerFast.is-visible > *:nth-child(6) { transition-delay: 200ms; }
+.staggerFast.is-visible > *:nth-child(7) { transition-delay: 240ms; }
+.staggerFast.is-visible > *:nth-child(8) { transition-delay: 280ms; }
+
+/* ── Reduced motion: alle beweging uit, alles direct zichtbaar ─────── */
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .reveal {
+
+  .reveal,
+  .stagger > *,
+  .staggerFast > * {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
   }
-  * {
+
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
