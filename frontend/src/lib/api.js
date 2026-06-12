@@ -1,5 +1,13 @@
 export const API_BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
-const REQUEST_TIMEOUT_MS = 30000
+const REQUEST_TIMEOUT_MS = 120000
+
+export class ApiError extends Error {
+  constructor(message, status = 0) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+  }
+}
 
 async function request(path, options) {
   const controller = new AbortController()
@@ -16,13 +24,28 @@ async function request(path, options) {
     })
 
     if (!response.ok) {
-      throw new Error(`API request failed: ${response.status}`)
+      let detail = ''
+
+      try {
+        const errorData = await response.json()
+        detail = typeof errorData?.detail === 'string' ? errorData.detail : ''
+      } catch {
+        // The status code is enough when the backend did not return JSON.
+      }
+
+      throw new ApiError(detail || `API request failed: ${response.status}`, response.status)
     }
 
-    return response.json()
+    const contentType = response.headers.get('content-type') ?? ''
+
+    if (!contentType.includes('application/json')) {
+      throw new ApiError('De backend gaf geen geldig JSON-antwoord.', response.status)
+    }
+
+    return await response.json()
   } catch (error) {
     if (error.name === 'AbortError') {
-      throw new Error('API request timed out')
+      throw new ApiError('Subbi deed te lang over het antwoord. Probeer het nog een keer.')
     }
 
     throw error

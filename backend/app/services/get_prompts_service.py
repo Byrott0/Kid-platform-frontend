@@ -35,7 +35,6 @@ SUBBI_SYSTEM_MESSAGE = (
     "- Kopieer subsidienamen, documentnamen en URLs letterlijk uit de context.\n"
     "- Als informatie ontbreekt, stel dan een korte vervolgvraag in plaats van te gokken.\n"
     "- Antwoord in maximaal 100 woorden.\n"
-    "- Gebruik maximaal 3 tot 5 bullets.\n"
     "- Gebruik Markdown-links met duidelijke linktekst, bijvoorbeeld: "
     "[Subsidie jeugdpreventie](https://www.denhaag.nl/nl/subsidies/subsidie-jeugdpreventie-aanvragen/).\n"
     "- Plak geen lange URL los in de tekst als een Markdown-link mogelijk is.\n"

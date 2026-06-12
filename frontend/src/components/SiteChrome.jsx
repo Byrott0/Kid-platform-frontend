@@ -139,7 +139,7 @@ export function SiteFooter() {
 
         <div className="footerBottom">
           <p className="footerDisclaimer">
-            Proof of concept — studentenproject HBO-minor Data Visualisatie.
+            Proof of concept — Project Groep-D van de Minor IDV
           </p>
           <p className="footerCopy">
             © {new Date().getFullYear()} KID-Platform: Subbi · Groep-D &amp;{' '}
