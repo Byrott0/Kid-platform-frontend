@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import denHaagLogo from '../assets/dhbargemeente.png'
+import denHaagLogo from '../assets/gemeentebubblemessage.png'
 import { ArrowRight } from './icons.jsx'
 
 const DISTRICTS = [

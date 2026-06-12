@@ -1,0 +1,28 @@
+<svg width="100%" viewBox="0 0 680 400" role="img" xmlns="http://www.w3.org/2000/svg" style="">
+  <title style="fill:rgb(0, 0, 0);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto">Subbi AI logo</title>
+  <desc style="fill:rgb(0, 0, 0);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto">Subbi AI logo met abstracte sleutel/subsidie icoon voor Gemeente Den Haag</desc>
+
+  
+
+  <!-- Icon container – afgerond vierkant, Den Haag groen -->
+  <rect x="160" y="100" width="160" height="160" rx="36" fill="#006B3C" style="fill:rgb(0, 107, 60);stroke:none;color:rgb(255, 255, 255);stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"/>
+
+  <!-- Abstracte subsidie-sleutel: een vloeiende vorm -->
+  <!-- Hoofd van sleutel: lege cirkel (ring) linksboven -->
+  <circle cx="218" cy="168" r="30" fill="none" stroke="#ffffff" stroke-width="13" style="fill:none;stroke:rgb(255, 255, 255);color:rgb(255, 255, 255);stroke-width:13px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"/>
+  <!-- Schacht van sleutel, diagonaal naar rechtsonder -->
+  <line x1="238" y1="190" x2="282" y2="234" stroke="#ffffff" stroke-width="13" stroke-linecap="round" style="fill:rgb(0, 0, 0);stroke:rgb(255, 255, 255);color:rgb(255, 255, 255);stroke-width:13px;stroke-linecap:round;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"/>
+  <!-- Tand 1 -->
+  <line x1="268" y1="220" x2="282" y2="208" stroke="#ffffff" stroke-width="10" stroke-linecap="round" style="fill:rgb(0, 0, 0);stroke:rgb(255, 255, 255);color:rgb(255, 255, 255);stroke-width:10px;stroke-linecap:round;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"/>
+  <!-- Tand 2 -->
+  <line x1="282" y1="234" x2="296" y2="222" stroke="#ffffff" stroke-width="10" stroke-linecap="round" style="fill:rgb(0, 0, 0);stroke:rgb(255, 255, 255);color:rgb(255, 255, 255);stroke-width:10px;stroke-linecap:round;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"/>
+
+  <!-- Woordmerk -->
+  <text x="348" y="172" font-family="sans-serif" font-size="54" font-weight="500" letter-spacing="-1" fill="#1a1a1a" style="fill:#1a1a1a;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:sans-serif;font-size:54px;font-weight:500;text-anchor:start;dominant-baseline:auto">Subbi</text>
+  <text x="350" y="212" font-family="sans-serif" font-size="36" font-weight="400" letter-spacing="5" fill="#006B3C" style="fill:#006B3C;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:sans-serif;font-size:36px;font-weight:400;text-anchor:start;dominant-baseline:auto">AI</text>
+
+  <line x1="350" y1="226" x2="545" y2="226" stroke="#D3D1C7" stroke-width="0.5" style="fill:rgb(0, 0, 0);stroke:rgb(211, 209, 199);color:rgb(255, 255, 255);stroke-width:0.5px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:&quot;Anthropic Sans&quot;, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, sans-serif;font-size:16px;font-weight:400;text-anchor:start;dominant-baseline:auto"/>
+
+  <text x="350" y="246" font-family="sans-serif" font-size="11.5" fill="#888780" letter-spacing="1.8" style="fill:#888780;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;opacity:1;font-family:sans-serif;font-size:11.5px;font-weight:400;text-anchor:start;dominant-baseline:auto">GEMEENTE DEN HAAG</text>
+
+</svg>

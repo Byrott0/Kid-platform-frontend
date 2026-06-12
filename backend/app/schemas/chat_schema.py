@@ -5,6 +5,12 @@ from pydantic import BaseModel, Field
 
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1)
+    history: list["ChatHistoryMessage"] = Field(default_factory=list)
+
+
+class ChatHistoryMessage(BaseModel):
+    role: str
+    content: str
 
 
 class ChatResponse(BaseModel):

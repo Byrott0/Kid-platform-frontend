@@ -18,7 +18,8 @@ Het vereenvoudigen van het huidige subsidiesysteem, dat te ingewikkeld en onover
 ## Tech Stack
 
 - Frontend: React (Vite)  
-- Backend: Python & Ollama(LLM)  
+- Backend: Python & Ollama(LLM)
+- Database: PostgresQL
 
 ## Gebruik
 
@@ -55,11 +56,13 @@ alembic revision --autogenerate -m "beschrijf wijziging"
 alembic upgrade head
 ```
 
-Start de applicatie en stel een vraag in de chatbot, bijvoorbeeld:  
-“Welke subsidie kan ik aanvragen voor een buurtactiviteit in Den Haag?”
+Start de applicatie en begin de procedure in de chatbot:
 
 De chatbot geeft vervolgens een overzicht van passende subsidies en vervolgstappen.
 
-## Status
+## De applicatie runt nu op:
+frontend: http://localhost:5173/
 
-Prototypefase
+backend: http://127.0.0.1:8000/docs 
+
+

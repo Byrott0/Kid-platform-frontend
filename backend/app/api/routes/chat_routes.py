@@ -18,7 +18,7 @@ from app.services.chat_service import chat_service
 router = APIRouter(prefix="/chat", tags=["chat"])
 
 
-@router.get("/start", response_model=ChatFlowResponse)
+@router.get("/start_subsidy", response_model=ChatFlowResponse)
 def start_chat_flow():
     return chat_flow_service.get_start_message()
 
@@ -31,29 +31,19 @@ def choose_chat_flow_option(
     return chat_flow_service.handle_option(option_request.option_id, db)
 
 
-@router.post("/test_message", response_model=ChatResponse)
-def send_anonymous_chat_message(chat_request: ChatRequest):
-    response = chat_service.send_anonymous_message(chat_request.message)
-    return ChatResponse(response=response)
-
-
-@router.post("/chat_message", response_model=ChatResponse)
-def send_chat_message(
+@router.post("/message_chatbot", response_model=ChatResponse)
+def send_anonymous_chat_message(
     chat_request: ChatRequest,
-    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    response = chat_service.send_message(
-        db=db,
-        user_id=current_user.id,
+    response = chat_service.send_anonymous_message(
         user_message=chat_request.message,
+        db=db,
+        history=[
+            message.model_dump()
+            for message in chat_request.history
+        ],
     )
     return ChatResponse(response=response)
 
 
-@router.get("/history", response_model=list[ChatMessageRead])
-def read_chat_history(
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db),
-):
-    return chat_service.get_chat_history(db, current_user.id)

@@ -1,17 +1,33 @@
-from ollama import chat, ChatResponse
+import json
+from collections.abc import Callable
+from typing import Any
+
+from ollama import ChatResponse, Client
 from app.core.config import OLLAMA_MODEL, OLLAMA_BASE_URL
 
 
 class LLMModel:
+    default_options = {
+        "num_predict": 140,
+        "temperature": 0.1,
+        "repeat_penalty": 1.2,
+    }
+
     def __init__(self, model_name: str = OLLAMA_MODEL):
         self.model_name = model_name
-      # self.client = Client(base_url=OLLAMA_BASE_URL) 
-      # later voor containerization handig
+        self.client = Client(host=OLLAMA_BASE_URL)
 
     def generate(self, messages: list) -> str:
         try:
-            response: ChatResponse = chat(model=self.model_name, messages=messages)
-            return response["message"]["content"]
+            response: ChatResponse = self.client.chat(
+                model=self.model_name,
+                messages=messages,
+                options=self.default_options,
+            )
+            if isinstance(response, dict):
+                return response["message"]["content"]
+
+            return str(response.message.content)
         except Exception as e:
             print(f"fout opgetreden bij {e}")
-            raise
+            raise RuntimeError(f"Fout bij het genereren van tekst: {str(e)}")

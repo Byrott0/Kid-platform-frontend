@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import '../Home.css'
-import subbiLogo from '../assets/ooievaarbot.png'
+import subbiLogo from '../assets/subbi_ai_logo.png'
 import { SiteFooter, SiteHeader } from './SiteChrome.jsx'
 import Reveal from './Reveal.jsx'
 import InView from './InView.jsx'
