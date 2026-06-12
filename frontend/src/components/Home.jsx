@@ -278,7 +278,7 @@ export default function Home() {
           <div className="heroInner">
             <InView className="heroText stagger">
               <p className="eyebrow">Gemeente Den Haag · KID-Platform</p>
-              <h1 className="heroTitle">Vind subsidies voor jouw project</h1>
+              <h1 className="heroTitle">Jouw assistent voor subsidies</h1>
               <p className="heroLead">
                 Subbi is de AI-assistent van de gemeente Den Haag. Stel je vraag en
                 ontdek welke regelingen bij jou passen en dien digitaal in

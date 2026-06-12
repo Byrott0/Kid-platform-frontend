@@ -2,8 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import '../Chatbot.css'
 import subbiLogo from '../assets/subbi_ai_logo.png'
-import { API_BASE_URL, chooseChatOption, getChatStartMessage, sendChatMessage } from '../lib/api.js'
-
+import {
+  API_BASE_URL,
+  ApiError,
+  chooseChatOption,
+  getChatStartMessage,
+  sendChatMessage,
+} from '../lib/api.js'
 
 // const starterPrompts = [
 //   'Welke subsidies zijn er voor jongerenprojecten?',
@@ -95,6 +100,37 @@ function getApiText(data, key, fallbackMessage) {
   return fallbackMessage
 }
 
+function getChatErrorMessage(error, fallbackMessage) {
+  if (error instanceof ApiError) {
+    if (error.status >= 500) {
+      return 'Subbi kon het antwoord niet maken. Controleer of Ollama draait en het ingestelde model beschikbaar is.'
+    }
+
+    if (error.status === 404) {
+      return 'De chat-API is niet gevonden. Controleer de frontend API-URL en of de backend draait.'
+    }
+
+    if (error.message) {
+      return error.message
+    }
+  }
+
+  if (error instanceof TypeError) {
+    return 'De backend is niet bereikbaar. Controleer of deze draait op de ingestelde API-URL.'
+  }
+
+  return fallbackMessage
+}
+
+function createAssistantMessage(content, options = []) {
+  return {
+    id: crypto.randomUUID(),
+    role: 'assistant',
+    content,
+    options,
+  }
+}
+
 function createChatHistory(messages) {
   return messages
     .filter((message) => ['user', 'assistant'].includes(message.role) && message.content)
@@ -143,14 +179,14 @@ export default function ChatPage() {
     return savedConversationExists ? savedActiveChat : conversations[0].id
   })
   const [input, setInput] = useState('')
-  const [sendingConversationId, setSendingConversationId] = useState('')
+  const [sendingConversationIds, setSendingConversationIds] = useState([])
 
   const activeConversation = conversations.find(
     (conversation) => conversation.id === activeConversationId,
   ) ?? conversations[0]
   const messages = activeConversation?.messages ?? []
   const error = activeConversation?.error ?? ''
-  const isSending = sendingConversationId === activeConversationId
+  const isSending = sendingConversationIds.includes(activeConversationId)
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations))
@@ -161,10 +197,6 @@ export default function ChatPage() {
   }, [activeConversationId])
 
   useEffect(() => {
-    resizeChatInput()
-  }, [input])
-
-  function resizeChatInput() {
     const textarea = chatInputRef.current
 
     if (!textarea) {
@@ -176,7 +208,7 @@ export default function ChatPage() {
     if (input) {
       textarea.style.height = `${Math.max(CHAT_INPUT_MIN_HEIGHT, textarea.scrollHeight)}px`
     }
-  }
+  }, [input])
 
   function updateConversation(conversationId, update) {
     setConversations((currentConversations) => currentConversations.map((conversation) => {
@@ -186,6 +218,18 @@ export default function ChatPage() {
 
       return update(conversation)
     }))
+  }
+
+  function setConversationSending(conversationId, sending) {
+    setSendingConversationIds((currentIds) => {
+      if (sending) {
+        return currentIds.includes(conversationId)
+          ? currentIds
+          : [...currentIds, conversationId]
+      }
+
+      return currentIds.filter((id) => id !== conversationId)
+    })
   }
 
   function startFreeChat() {
@@ -238,7 +282,7 @@ export default function ChatPage() {
   async function sendMessage(messageText = input) {
     const trimmedMessage = messageText.trim()
 
-    if (!trimmedMessage || sendingConversationId === activeConversationId) {
+    if (!trimmedMessage || isSending) {
       return
     }
 
@@ -270,7 +314,7 @@ export default function ChatPage() {
       }
     }))
     setInput('')
-    setSendingConversationId(conversationId)
+    setConversationSending(conversationId, true)
 
     try {
       const data = await sendChatMessage(trimmedMessage, chatHistory)
@@ -284,21 +328,22 @@ export default function ChatPage() {
         ...conversation,
         messages: [
           ...conversation.messages,
-          {
-            id: crypto.randomUUID(),
-            role: 'assistant',
-            content: assistantResponse,
-            options: [],
-          },
+          createAssistantMessage(assistantResponse),
         ],
       }))
-    } catch {
+    } catch (requestError) {
       updateConversation(conversationId, (conversation) => ({
         ...conversation,
-        error: 'Subbi kon nu geen antwoord ophalen. Controleer of de backend en Ollama draaien.',
+        messages: [
+          ...conversation.messages,
+          createAssistantMessage(getChatErrorMessage(
+            requestError,
+            'Subbi kon nu geen antwoord ophalen. Probeer het opnieuw.',
+          )),
+        ],
       }))
     } finally {
-      setSendingConversationId('')
+      setConversationSending(conversationId, false)
     }
   }
 
@@ -333,24 +378,28 @@ export default function ChatPage() {
         ...conversation,
         messages: [
           ...conversation.messages,
-          {
-            id: crypto.randomUUID(),
-            role: 'assistant',
-            content: startMessage,
-            options: Array.isArray(data.options) ? data.options : [],
-          },
+          createAssistantMessage(
+            startMessage,
+            Array.isArray(data.options) ? data.options : [],
+          ),
         ],
       }))
-    } catch {
+    } catch (requestError) {
       updateConversation(conversationId, (conversation) => ({
         ...conversation,
-        error: 'Subbi kon het startgesprek niet ophalen. Controleer of de backend draait.',
+        messages: [
+          ...conversation.messages,
+          createAssistantMessage(getChatErrorMessage(
+            requestError,
+            'Subbi kon het startgesprek niet ophalen. Probeer het opnieuw.',
+          )),
+        ],
       }))
     }
   }
 
   async function handleOptionClick(option) {
-    if (sendingConversationId === activeConversationId) {
+    if (isSending) {
       return
     }
 
@@ -378,7 +427,7 @@ export default function ChatPage() {
       ],
       error: '',
     }))
-    setSendingConversationId(conversationId)
+    setConversationSending(conversationId, true)
 
     try {
       const data = await chooseChatOption(option.id)
@@ -392,21 +441,25 @@ export default function ChatPage() {
         ...conversation,
         messages: [
           ...conversation.messages,
-          {
-            id: crypto.randomUUID(),
-            role: 'assistant',
-            content: assistantMessage,
-            options: Array.isArray(data.options) ? data.options : [],
-          },
+          createAssistantMessage(
+            assistantMessage,
+            Array.isArray(data.options) ? data.options : [],
+          ),
         ],
       }))
-    } catch {
+    } catch (requestError) {
       updateConversation(conversationId, (conversation) => ({
         ...conversation,
-        error: 'Subbi kon deze keuze nu niet verwerken. Controleer of de backend draait.',
+        messages: [
+          ...conversation.messages,
+          createAssistantMessage(getChatErrorMessage(
+            requestError,
+            'Subbi kon deze keuze nu niet verwerken. Probeer het opnieuw.',
+          )),
+        ],
       }))
     } finally {
-      setSendingConversationId('')
+      setConversationSending(conversationId, false)
     }
   }
 
@@ -432,9 +485,7 @@ export default function ChatPage() {
   }
 
   function deleteConversation(conversationId) {
-    if (conversationId === sendingConversationId) {
-      setSendingConversationId('')
-    }
+    setConversationSending(conversationId, false)
 
     setConversations((currentConversations) => {
       const remainingConversations = currentConversations.filter(
