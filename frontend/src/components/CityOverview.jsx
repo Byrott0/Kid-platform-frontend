@@ -4,7 +4,7 @@ import 'leaflet/dist/leaflet.css'
 import { useParams } from 'react-router-dom'
 
 import '../CityMap.css'
-import { getCityTrend, getDistrict, getDistricts } from '../lib/api.js'
+import { getCityTrend, getDistrict, getDistrictHeatmap, getDistricts } from '../lib/api.js'
 import { SiteFooter, SiteHeader } from './SiteChrome.jsx'
 import {
   TrendLineChart,
@@ -23,9 +23,9 @@ const STADSDELEN_API =
   'https://den-haag-opendata.opendatasoft.com/api/explore/v2.1/catalog/datasets/stadsdelen/exports/json'
 
 // Den Haag kleurenpalet voor de polygonen
-const BASE_STYLE   = { color: '#005C2A', weight: 2, fillColor: '#005C2A', fillOpacity: 0.12 }
-const HOVER_STYLE  = { color: '#005C2A', weight: 3, fillColor: '#005C2A', fillOpacity: 0.28 }
-const ACTIVE_STYLE = { color: '#003D1C', weight: 3, fillColor: '#005C2A', fillOpacity: 0.40 }
+const BASE_STYLE = { color: '#005C2A', weight: 2, fillColor: '#005C2A', fillOpacity: 0.12 }
+const NO_DATA_COLOR = '#9ca3af'
+const HEAT_COLORS = ['#d9f0df', '#a9d8b6', '#70bb89', '#368f5c', '#0e5a31']
 
 // Zet stadsdeelnaam om naar interne ID (bv. "Haagse Hout" → "haagse-hout")
 function nameToId(name) {
@@ -52,6 +52,40 @@ function Stat({ label, value, highlight }) {
 
 function fmt(n)    { return n == null ? '—' : n.toLocaleString('nl-NL') }
 function fmtEur(n) { return n == null ? '—' : `€ ${Math.round(n).toLocaleString('nl-NL')}` }
+function fmtRate(n) { return n == null ? 'Geen data' : `${n.toLocaleString('nl-NL')}%` }
+
+function heatColor(rate) {
+  if (rate == null) return NO_DATA_COLOR
+  const index = Math.min(HEAT_COLORS.length - 1, Math.floor(rate / 20))
+  return HEAT_COLORS[index]
+}
+
+function createMapTooltip(name, stats) {
+  if (!stats) return name
+
+  const wrapper = document.createElement('div')
+  wrapper.className = 'heatmapTooltip'
+
+  const title = document.createElement('strong')
+  title.textContent = name
+  wrapper.appendChild(title)
+
+  const values = [
+    ['Totaal aanvragen', fmt(stats.total_applications)],
+    ['Toegekend', fmt(stats.granted)],
+    ['Afgewezen', fmt(stats.rejected)],
+    ['In behandeling', fmt(stats.pending)],
+    ['Toekenningspercentage', fmtRate(stats.grant_rate)],
+  ]
+
+  values.forEach(([label, value]) => {
+    const row = document.createElement('span')
+    row.textContent = `${label}: ${value}`
+    wrapper.appendChild(row)
+  })
+
+  return wrapper
+}
 
 function GrantRate({ granted, total }) {
   if (!total) return null
@@ -129,6 +163,14 @@ export default function CityOverview() {
   const [listError, setListError]                 = useState(null)
   const [cityTrend, setCityTrend]                 = useState([])
   const [activeChart, setActiveChart]             = useState('trend')
+  const [compareOnMap, setCompareOnMap]           = useState(false)
+  const [heatmapYear, setHeatmapYear]             = useState('')
+  const [heatmapCategory, setHeatmapCategory]     = useState('')
+  const [heatmapData, setHeatmapData]             = useState([])
+  const [heatmapYears, setHeatmapYears]           = useState([])
+  const [heatmapCategories, setHeatmapCategories] = useState([])
+  const [heatmapLoading, setHeatmapLoading]       = useState(false)
+  const [heatmapError, setHeatmapError]           = useState(null)
 
   // Open data stadsdelen geodata
   const [geoData, setGeoData]     = useState([])   // array van API-items
@@ -136,6 +178,8 @@ export default function CityOverview() {
   const [mapReady, setMapReady]   = useState(false) // wordt true nadat Leaflet is geïnitialiseerd
 
   const activeDistrictIdRef = useRef(null)
+  const compareOnMapRef     = useRef(false)
+  const heatmapByIdRef      = useRef(new Map())
   const mapDivRef           = useRef(null)
   const mapRef              = useRef(null)
   const layersRef           = useRef(new Map())
@@ -179,6 +223,61 @@ export default function CityOverview() {
       .catch(() => setDetailLoading(false))
   }, [activeDistrictId])
 
+  useEffect(() => {
+    compareOnMapRef.current = compareOnMap
+  }, [compareOnMap])
+
+  useEffect(() => {
+    heatmapByIdRef.current = new Map(heatmapData.map(item => [item.id, item]))
+  }, [heatmapData])
+
+  useEffect(() => {
+    if (!compareOnMap) return
+
+    let ignore = false
+
+    getDistrictHeatmap({
+      year: heatmapYear,
+      category: heatmapCategory,
+    })
+      .then(result => {
+        if (ignore) return
+        setHeatmapData(result.districts ?? [])
+        setHeatmapYears(result.years ?? [])
+        setHeatmapCategories(result.categories ?? [])
+        setHeatmapLoading(false)
+      })
+      .catch(() => {
+        if (ignore) return
+        setHeatmapData([])
+        setHeatmapError('Kan de kaartvergelijking niet laden.')
+        setHeatmapLoading(false)
+      })
+
+    return () => { ignore = true }
+  }, [compareOnMap, heatmapYear, heatmapCategory])
+
+  function districtStyle(id, hovered = false) {
+    const active = activeDistrictIdRef.current === id
+
+    if (compareOnMapRef.current) {
+      const stats = heatmapByIdRef.current.get(id)
+      return {
+        color: active ? '#FFB400' : hovered ? '#003D1C' : '#ffffff',
+        weight: active ? 5 : hovered ? 3 : 1.5,
+        fillColor: heatColor(stats?.grant_rate),
+        fillOpacity: 0.82,
+      }
+    }
+
+    return {
+      ...BASE_STYLE,
+      color: active ? '#003D1C' : '#005C2A',
+      weight: active || hovered ? 3 : 2,
+      fillOpacity: active ? 0.4 : hovered ? 0.28 : 0.12,
+    }
+  }
+
   // ── Effect A: initialiseer de basiskaart (één keer) ─────────────────────
   useEffect(() => {
     if (!mapDivRef.current || mapRef.current) return
@@ -218,7 +317,7 @@ export default function CityOverview() {
 
       // geo_shape is al een GeoJSON Feature
       const layer = leaflet
-        .geoJSON(item.geo_shape, { style: () => ({ ...BASE_STYLE }) })
+        .geoJSON(item.geo_shape, { style: () => districtStyle(id) })
         .bindTooltip(name, { direction: 'top', sticky: true })
         .addTo(map)
 
@@ -227,19 +326,18 @@ export default function CityOverview() {
       try { bounds.extend(layer.getBounds()) } catch { /* lege geometrie */ }
 
       layer.on('mouseover', () => {
-        layer.setStyle(HOVER_STYLE)
+        layer.setStyle(districtStyle(id, true))
         setHoveredDistrictId(id)
       })
       layer.on('mouseout', () => {
-        const aid = activeDistrictIdRef.current
-        layer.setStyle(id === aid ? ACTIVE_STYLE : BASE_STYLE)
+        layer.setStyle(districtStyle(id))
         setHoveredDistrictId(null)
       })
       layer.on('click', () => {
         activeDistrictIdRef.current = id
         setActiveDistrictId(id)
         try { map.fitBounds(layer.getBounds(), { padding: [40, 40] }) } catch { /* ignore */ }
-        layers.forEach((l, key) => l.setStyle(key === id ? ACTIVE_STYLE : BASE_STYLE))
+        layers.forEach((l, key) => l.setStyle(districtStyle(key)))
       })
     })
 
@@ -251,9 +349,43 @@ export default function CityOverview() {
     // Als er al een actief stadsdeel is, pas stijl toe
     if (activeDistrictIdRef.current) {
       const active = layers.get(activeDistrictIdRef.current)
-      if (active) active.setStyle(ACTIVE_STYLE)
+      if (active) active.setStyle(districtStyle(activeDistrictIdRef.current))
     }
   }, [mapReady, geoData])
+
+  useEffect(() => {
+    layersRef.current.forEach((layer, id) => {
+      layer.setStyle(districtStyle(id))
+      const stats = compareOnMapRef.current ? heatmapByIdRef.current.get(id) : null
+      const district = allDistricts.find(item => item.id === id)
+      layer.setTooltipContent(createMapTooltip(district?.name ?? id, stats))
+    })
+  }, [compareOnMap, heatmapData, activeDistrictId, allDistricts])
+
+  function toggleMapComparison() {
+    const next = !compareOnMap
+    if (next) {
+      setActiveChart('status')
+      setHeatmapData([])
+      setHeatmapLoading(true)
+      setHeatmapError(null)
+    }
+    setCompareOnMap(next)
+  }
+
+  function changeHeatmapYear(event) {
+    setHeatmapData([])
+    setHeatmapLoading(true)
+    setHeatmapError(null)
+    setHeatmapYear(event.target.value)
+  }
+
+  function changeHeatmapCategory(event) {
+    setHeatmapData([])
+    setHeatmapLoading(true)
+    setHeatmapError(null)
+    setHeatmapCategory(event.target.value)
+  }
 
   // Zoom naar stadsdeel en activeer het
   function zoomToDistrict(id) {
@@ -263,7 +395,7 @@ export default function CityOverview() {
     activeDistrictIdRef.current = id
     setActiveDistrictId(id)
     try { map.fitBounds(layer.getBounds(), { padding: [20, 20] }) } catch { /* ignore */ }
-    layersRef.current.forEach((l, key) => l.setStyle(key === id ? ACTIVE_STYLE : BASE_STYLE))
+    layersRef.current.forEach((l, key) => l.setStyle(districtStyle(key)))
   }
 
   // Sidebar-lijst: gebruik backend-data als beschikbaar, anders namen uit geo-API
@@ -298,6 +430,7 @@ export default function CityOverview() {
       <StatusStackedChart
         byYear={detailData?.by_year}
         districtName={activeDistrict?.name}
+        mapComparison={compareOnMap}
       />
     ),
   }[activeChart]
@@ -346,7 +479,65 @@ export default function CityOverview() {
                         {tab.label}
                       </button>
                     ))}
+                    <button
+                      type="button"
+                      className={`visualizationTab heatmapTab${compareOnMap ? ' heatmapTabActive' : ''}`}
+                      aria-pressed={compareOnMap}
+                      onClick={toggleMapComparison}
+                    >
+                      Vergelijk op kaart
+                    </button>
                   </div>
+
+                  {activeChart === 'status' && compareOnMap && (
+                    <div className="heatmapControls">
+                      <label className="heatmapFilter">
+                        <span>Jaar</span>
+                        <select
+                          value={heatmapYear}
+                          onChange={changeHeatmapYear}
+                        >
+                          <option value="">Alle jaren</option>
+                          {heatmapYears.map(year => (
+                            <option key={year} value={year}>{year}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label className="heatmapFilter">
+                        <span>Categorie</span>
+                        <select
+                          value={heatmapCategory}
+                          onChange={changeHeatmapCategory}
+                        >
+                          <option value="">Alle categorieën</option>
+                          {heatmapCategories.map(category => (
+                            <option key={category} value={category}>
+                              {category.charAt(0).toUpperCase() + category.slice(1)}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
+                  )}
+
+                  {activeChart === 'status' && compareOnMap && (
+                    <div className="heatmapStatus" aria-live="polite">
+                      {heatmapLoading && <p>Kaartvergelijking laden…</p>}
+                      {heatmapError && <p className="heatmapError">{heatmapError}</p>}
+                      {!heatmapLoading && !heatmapError && !heatmapData.some(d => d.total_applications > 0) && (
+                        <p>Geen aanvragen gevonden voor deze filters.</p>
+                      )}
+                      {!heatmapLoading && !heatmapError && heatmapData.some(d => d.total_applications > 0) && (
+                        <div className="heatmapLegend" aria-label="Legenda toekenningspercentage">
+                          <span>Geen data</span>
+                          <i className="legendNoData" />
+                          <span>Laag</span>
+                          <span className="legendGradient" />
+                          <span>Hoog</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   <div className="selectedChart" role="tabpanel">
                     {selectedChart}

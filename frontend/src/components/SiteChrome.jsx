@@ -66,7 +66,7 @@ export function SiteHeader() {
           <NavLink to="/">Home</NavLink>
           <NavLink to="/chatpagina">Chatbot</NavLink>
           <div className="navDropdown">
-            <NavLink to="/stadsdelen" matchPrefix>Stadsdelen</NavLink>
+            <NavLink to="/stadsdelen" matchPrefix>Stadsdelen Overzicht</NavLink>
             <div className="districtNavMenu" role="menu" aria-label="Stadsdelen subpagina's">
               <div className="districtNavMenuHeader">
                 <span className="districtNavEyebrow">Gemeente Den Haag</span>

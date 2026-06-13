@@ -5,7 +5,12 @@ from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.services.get_subsidy_service import get_city_trend, get_district, list_districts
+from app.services.get_subsidy_service import (
+    get_city_trend,
+    get_district,
+    get_district_heatmap,
+    list_districts,
+)
 
 
 router = APIRouter(prefix="/api", tags=["subsidies"])
@@ -16,6 +21,15 @@ SOCIAL_INITIATIVES_APPLICATION_FORM = DATA_DIR / "240364_DPZ_Aanvraagformulier_S
 @router.get("/districts")
 def read_districts(db: Session = Depends(get_db)):
     return list_districts(db)
+
+
+@router.get("/districts/heatmap")
+def read_district_heatmap(
+    year: int | None = None,
+    category: str | None = None,
+    db: Session = Depends(get_db),
+):
+    return get_district_heatmap(db, year=year, category=category)
 
 
 @router.get("/districts/{district_id}")

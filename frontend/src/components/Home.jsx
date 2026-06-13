@@ -103,7 +103,7 @@ function ScrollProgress() {
 
 /* ── Zwevende chat-card in de hero (live sequence + tilt) ──────────────── */
 const HERO_MESSAGES = [
-  { role: 'bot', text: 'Goedemiddag! Ik ben Subbi. Waarmee kan ik je helpen?' },
+  { role: 'bot', text: 'Hallo! Ik ben Subbi. Waarmee kan ik je helpen?' },
   { role: 'user', text: 'Welke subsidies zijn er voor een jongerenproject in Escamp?' },
   { role: 'bot', text: 'Goede vraag — ik vond 3 passende regelingen voor jongeren in Escamp.' },
 ]

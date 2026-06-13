@@ -62,6 +62,14 @@ export function getDistrict(districtId) {
   return request(`/api/districts/${districtId}`)
 }
 
+export function getDistrictHeatmap({ year, category } = {}) {
+  const params = new URLSearchParams()
+  if (year) params.set('year', year)
+  if (category) params.set('category', category)
+  const query = params.toString()
+  return request(`/api/districts/heatmap${query ? `?${query}` : ''}`)
+}
+
 export function getCityTrend() {
   return request('/api/city/trend')
 }
