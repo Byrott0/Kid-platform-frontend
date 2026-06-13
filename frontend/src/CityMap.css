@@ -374,6 +374,100 @@
   min-height: 320px;
 }
 
+/* ── Kaartvergelijking ─────────────────────────────────────────────── */
+
+.heatmapControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.heatmapTab {
+  border-color: var(--dh-groen);
+  color: var(--dh-groen);
+}
+
+.heatmapTabActive,
+.heatmapTabActive:hover {
+  background: var(--dh-groen);
+  border-color: var(--dh-groen);
+  color: #ffffff;
+}
+
+.heatmapFilter {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font: 600 12px var(--sans);
+}
+
+.heatmapFilter select {
+  min-width: 150px;
+  min-height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--bg);
+  color: var(--text);
+  padding: 8px 30px 8px 10px;
+  font: 14px var(--sans);
+}
+
+.heatmapStatus {
+  min-height: 30px;
+  margin-bottom: 12px;
+  font: 13px var(--sans);
+}
+
+.heatmapStatus p {
+  margin: 0;
+}
+
+.heatmapError {
+  color: #b91c1c;
+}
+
+.heatmapLegend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+
+.legendNoData {
+  width: 20px;
+  height: 12px;
+  border: 1px solid #ffffff;
+  background: #9ca3af;
+}
+
+.legendGradient {
+  width: min(180px, 32vw);
+  height: 12px;
+  border: 1px solid rgba(0, 61, 28, 0.18);
+  background: linear-gradient(90deg, #d9f0df, #a9d8b6, #70bb89, #368f5c, #0e5a31);
+}
+
+.heatmapTooltip {
+  display: grid;
+  gap: 2px;
+  min-width: 180px;
+  font-family: var(--sans);
+}
+
+.heatmapTooltip strong {
+  margin-bottom: 3px;
+  color: var(--text-h);
+}
+
+.heatmapTooltip span {
+  color: var(--text);
+}
+
 /* ── Grafiek grid ────────────────────────────────────────────────────── */
 
 .chartsGrid {

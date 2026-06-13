@@ -66,6 +66,84 @@ def list_districts(db: Session) -> list[dict]:
     return [_district_totals(row) for row in rows]
 
 
+def get_district_heatmap(
+    db: Session,
+    year: int | None = None,
+    category: str | None = None,
+) -> dict:
+    join_filters = []
+    params = _query_params()
+
+    if year is not None:
+        join_filters.append("sa.year = :year")
+        params["year"] = year
+
+    if category is not None:
+        join_filters.append("sa.category = :category")
+        params["category"] = category
+
+    filtered_join = " AND " + " AND ".join(join_filters) if join_filters else ""
+    rows = db.execute(
+        text(
+            f"""
+            SELECT
+                d.id,
+                d.name,
+                COUNT(sa.id) AS total_applications,
+                COUNT(sa.id) FILTER (WHERE sa.status = :granted_status) AS granted,
+                COUNT(sa.id) FILTER (WHERE sa.status = :rejected_status) AS rejected,
+                COUNT(sa.id) FILTER (WHERE sa.status = :pending_status) AS pending
+            FROM districts d
+            LEFT JOIN subsidy_applications sa
+                ON sa.district_id = d.id{filtered_join}
+            GROUP BY d.id, d.name
+            ORDER BY d.name
+            """
+        ),
+        params,
+    ).mappings().all()
+
+    years = db.execute(
+        text("SELECT DISTINCT year FROM subsidy_applications ORDER BY year")
+    ).scalars().all()
+    categories = db.execute(
+        text(
+            """
+            SELECT DISTINCT category
+            FROM subsidy_applications
+            WHERE category IS NOT NULL
+            ORDER BY category
+            """
+        )
+    ).scalars().all()
+
+    districts = []
+    for row in rows:
+        total_applications = _as_int(row["total_applications"])
+        granted = _as_int(row["granted"])
+        districts.append(
+            {
+                "id": row["id"],
+                "name": row["name"],
+                "total_applications": total_applications,
+                "granted": granted,
+                "rejected": _as_int(row["rejected"]),
+                "pending": _as_int(row["pending"]),
+                "grant_rate": (
+                    round((granted / total_applications) * 100, 1)
+                    if total_applications
+                    else None
+                ),
+            }
+        )
+
+    return {
+        "years": [_as_int(value) for value in years],
+        "categories": list(categories),
+        "districts": districts,
+    }
+
+
 def get_district(db: Session, district_id: str) -> dict | None:
     district_row = db.execute(
         _totals_query("WHERE d.id = :district_id"),

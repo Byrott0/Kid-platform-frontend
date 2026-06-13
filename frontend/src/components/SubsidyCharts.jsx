@@ -202,12 +202,14 @@ export function Per100BarChart({ allDistricts, activeDistrictId }) {
 // ---------------------------------------------------------------------------
 // Chart 4 — Gestapeld staafdiagram: status per jaar
 // ---------------------------------------------------------------------------
-export function StatusStackedChart({ byYear, districtName }) {
+export function StatusStackedChart({ byYear, districtName, mapComparison }) {
   if (!districtName) return (
     <ChartCard
       title="Statusverdeling per jaar"
       subtitle="Selecteer een stadsdeel op de kaart"
-      placeholder="Klik op een stadsdeel om de statusverdeling per jaar te zien."
+      placeholder={mapComparison
+        ? "De kaartvergelijking is actief. Klik op een stadsdeel voor de statusverdeling."
+        : "Klik op een stadsdeel om de statusverdeling per jaar te zien."}
     />
   )
 
