@@ -222,9 +222,19 @@ class ChatService:
         shortened_response = "\n".join(lines[:4])
 
         if len(shortened_response) > self.max_response_chars:
-            shortened_response = shortened_response[: self.max_response_chars].rsplit(" ", 1)[0]
+            candidate = shortened_response[: self.max_response_chars + 1]
+            sentence_endings = [
+                candidate.rfind(ending)
+                for ending in (".", "?", "!")
+            ]
+            last_sentence_end = max(sentence_endings)
 
-        return shortened_response.rstrip(".:,; ") + "."
+            if last_sentence_end >= self.max_response_chars // 2:
+                shortened_response = candidate[: last_sentence_end + 1]
+            else:
+                shortened_response = candidate[: self.max_response_chars].rsplit(" ", 1)[0]
+
+        return shortened_response.rstrip(".:,; ") + "." 
 
     def sanitize_language_artifacts(self, response: str) -> str:
         sanitized_response = response
