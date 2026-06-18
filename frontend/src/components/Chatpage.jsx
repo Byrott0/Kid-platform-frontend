@@ -19,7 +19,7 @@ import {
 
 const STORAGE_KEY = 'subbi_conversations'
 const ACTIVE_CHAT_KEY = 'subbi_active_chat'
-const HISTORY_MESSAGE_LIMIT = 8
+const HISTORY_MESSAGE_LIMIT = 4
 const CHAT_INPUT_MIN_HEIGHT = 36
 const START_MENU_MESSAGE = 'Hi, Ik ben Subbi de chatbot! Ik zal je graag van dienst zijn met vragen over subsidies hier in Den Haag! Waarmee kan ik je helpen?'
 const START_MENU_OPTIONS = [
@@ -29,6 +29,163 @@ const START_MENU_OPTIONS = [
   { id: 'aanmerking_checken', label: 'Kom ik in aanmerking voor subsidie?' },
   { id: 'documenten_nodig', label: 'Welke documenten heb ik nodig?' },
 ]
+
+function normalizeHref(href = '') {
+  return href.startsWith('/api/') ? `${API_BASE_URL}${href}` : href
+}
+
+function renderInlineContent(text, keyPrefix) {
+  const tokenPattern = /(\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*|`([^`]+)`|(https?:\/\/[^\s)]+|\/api\/[^\s)]+))/g
+  const content = []
+  let lastIndex = 0
+  let match
+
+  while ((match = tokenPattern.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      content.push(text.slice(lastIndex, match.index))
+    }
+
+    const [, token, linkLabel, linkHref, boldText, codeText, plainHref] = match
+    const key = `${keyPrefix}-${match.index}`
+
+    if (linkHref) {
+      content.push(
+        <a href={normalizeHref(linkHref)} key={key} target="_blank" rel="noreferrer">
+          {linkLabel}
+        </a>,
+      )
+    } else if (boldText) {
+      content.push(<strong key={key}>{boldText}</strong>)
+    } else if (codeText) {
+      content.push(<code key={key}>{codeText}</code>)
+    } else if (plainHref) {
+      content.push(
+        <a href={normalizeHref(plainHref)} key={key} target="_blank" rel="noreferrer">
+          {plainHref}
+        </a>,
+      )
+    } else {
+      content.push(token)
+    }
+
+    lastIndex = match.index + token.length
+  }
+
+  if (lastIndex < text.length) {
+    content.push(text.slice(lastIndex))
+  }
+
+  return content
+}
+
+function MessageContent({ content }) {
+  const textContent = typeof content === 'string' ? content : String(content ?? '')
+  const lines = textContent.split(/\r?\n/)
+  const blocks = []
+  let lineIndex = 0
+
+  while (lineIndex < lines.length) {
+    const line = lines[lineIndex]
+
+    if (!line.trim()) {
+      lineIndex += 1
+      continue
+    }
+
+    const headingMatch = line.match(/^(#{1,3})\s+(.+)$/)
+    if (headingMatch) {
+      const HeadingTag = `h${headingMatch[1].length}`
+      blocks.push(
+        <HeadingTag key={`heading-${lineIndex}`}>
+          {renderInlineContent(headingMatch[2], `heading-${lineIndex}`)}
+        </HeadingTag>,
+      )
+      lineIndex += 1
+      continue
+    }
+
+    const unorderedMatch = line.match(/^\s*[-*]\s+(.+)$/)
+    if (unorderedMatch) {
+      const items = []
+
+      while (lineIndex < lines.length) {
+        const itemMatch = lines[lineIndex].match(/^\s*[-*]\s+(.+)$/)
+        if (!itemMatch) break
+        items.push(
+          <li key={`unordered-${lineIndex}`}>
+            {renderInlineContent(itemMatch[1], `unordered-${lineIndex}`)}
+          </li>,
+        )
+        lineIndex += 1
+      }
+
+      blocks.push(<ul key={`unordered-list-${lineIndex}`}>{items}</ul>)
+      continue
+    }
+
+    const orderedMatch = line.match(/^\s*\d+\.\s+(.+)$/)
+    if (orderedMatch) {
+      const items = []
+
+      while (lineIndex < lines.length) {
+        const itemMatch = lines[lineIndex].match(/^\s*\d+\.\s+(.+)$/)
+        if (!itemMatch) break
+        items.push(
+          <li key={`ordered-${lineIndex}`}>
+            {renderInlineContent(itemMatch[1], `ordered-${lineIndex}`)}
+          </li>,
+        )
+        lineIndex += 1
+      }
+
+      blocks.push(<ol key={`ordered-list-${lineIndex}`}>{items}</ol>)
+      continue
+    }
+
+    if (line.startsWith('> ')) {
+      const quoteLines = []
+
+      while (lineIndex < lines.length && lines[lineIndex].startsWith('> ')) {
+        quoteLines.push(lines[lineIndex].slice(2))
+        lineIndex += 1
+      }
+
+      blocks.push(
+        <blockquote key={`quote-${lineIndex}`}>
+          {renderInlineContent(quoteLines.join('\n'), `quote-${lineIndex}`)}
+        </blockquote>,
+      )
+      continue
+    }
+
+    const paragraphLines = [line]
+    lineIndex += 1
+
+    while (
+      lineIndex < lines.length
+      && lines[lineIndex].trim()
+      && !/^(#{1,3})\s+/.test(lines[lineIndex])
+      && !/^\s*[-*]\s+/.test(lines[lineIndex])
+      && !/^\s*\d+\.\s+/.test(lines[lineIndex])
+      && !lines[lineIndex].startsWith('> ')
+    ) {
+      paragraphLines.push(lines[lineIndex])
+      lineIndex += 1
+    }
+
+    blocks.push(
+      <p key={`paragraph-${lineIndex}`}>
+        {renderInlineContent(paragraphLines.join('\n'), `paragraph-${lineIndex}`)}
+      </p>,
+    )
+  }
+
+  return (
+    <div className="messageContent">
+      {blocks}
+    </div>
+  )
+}
 
 function createConversation(id = crypto.randomUUID()) {
   return {
@@ -42,61 +199,6 @@ function createConversation(id = crypto.randomUUID()) {
 
 function createTitle(message) {
   return message.length > 32 ? `${message.slice(0, 32)}...` : message
-}
-
-function renderMessageContent(content) {
-  const textContent = typeof content === 'string' ? content : String(content ?? '')
-  const markdownLinkPattern = /\[([^\]]+)\]\(([^)]+)\)/g
-  const urlPattern = /(https?:\/\/[^\s)]+|\/api\/[^\s)]+)/g
-
-  function normalizeHref(href) {
-    return href.startsWith('/api/') ? `${API_BASE_URL}${href}` : href
-  }
-
-  function renderPlainTextWithLinks(text, keyPrefix) {
-    return text.split(urlPattern).map((part, index) => {
-      if (!part.startsWith('http://') && !part.startsWith('https://') && !part.startsWith('/api/')) {
-        return part
-      }
-
-      const href = normalizeHref(part)
-
-      return (
-        <a href={href} key={`${keyPrefix}-${href}-${index}`} target="_blank" rel="noreferrer">
-          {part}
-        </a>
-      )
-    })
-  }
-
-  const renderedParts = []
-  let lastIndex = 0
-  let match
-
-  while ((match = markdownLinkPattern.exec(textContent)) !== null) {
-    const [fullMatch, label, href] = match
-
-    if (match.index > lastIndex) {
-      renderedParts.push(
-        ...renderPlainTextWithLinks(textContent.slice(lastIndex, match.index), `text-${lastIndex}`),
-      )
-    }
-
-    renderedParts.push(
-      <a href={normalizeHref(href)} key={`${href}-${match.index}`} target="_blank" rel="noreferrer">
-        {label}
-      </a>,
-    )
-    lastIndex = match.index + fullMatch.length
-  }
-
-  if (lastIndex < textContent.length) {
-    renderedParts.push(
-      ...renderPlainTextWithLinks(textContent.slice(lastIndex), `text-${lastIndex}`),
-    )
-  }
-
-  return renderedParts
 }
 
 function getApiText(data, key, fallbackMessage) {
@@ -179,6 +281,7 @@ function loadConversations() {
 export default function ChatPage() {
   const [conversations, setConversations] = useState(loadConversations)
   const chatInputRef = useRef(null)
+  const messagesEndRef = useRef(null)
   const [activeConversationId, setActiveConversationId] = useState(() => {
     const savedActiveChat = localStorage.getItem(ACTIVE_CHAT_KEY)
     const savedConversationExists = conversations.some(
@@ -189,6 +292,7 @@ export default function ChatPage() {
   })
   const [input, setInput] = useState('')
   const [sendingConversationIds, setSendingConversationIds] = useState([])
+  const [copiedMessageId, setCopiedMessageId] = useState('')
 
   const activeConversation = conversations.find(
     (conversation) => conversation.id === activeConversationId,
@@ -204,6 +308,13 @@ export default function ChatPage() {
   useEffect(() => {
     localStorage.setItem(ACTIVE_CHAT_KEY, activeConversationId)
   }, [activeConversationId])
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'end',
+    })
+  }, [messages.length, isSending, activeConversationId])
 
   useEffect(() => {
     const textarea = chatInputRef.current
@@ -365,6 +476,18 @@ export default function ChatPage() {
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault()
       sendMessage()
+    }
+  }
+
+  async function copyMessage(message) {
+    try {
+      await navigator.clipboard.writeText(String(message.content ?? ''))
+      setCopiedMessageId(message.id)
+      window.setTimeout(() => {
+        setCopiedMessageId((currentId) => currentId === message.id ? '' : currentId)
+      }, 1800)
+    } catch {
+      setCopiedMessageId('')
     }
   }
 
@@ -614,8 +737,13 @@ export default function ChatPage() {
                       )}
                     </div>
                     <div className="messageBubble">
-                      
-                      <p>{renderMessageContent(message.content)}</p>
+                      {message.role === 'assistant' ? (
+                        <div className="assistantMessageHeader">
+                          <span className="assistantName">Subbi</span>
+                          <span className="assistantBadge">AI-assistent</span>
+                        </div>
+                      ) : null}
+                      <MessageContent content={message.content} />
                       {message.options?.length > 0 ? (
                         <div className="messageOptions">
                           {message.options.map((option) => (
@@ -631,29 +759,59 @@ export default function ChatPage() {
                           ))}
                         </div>
                       ) : null}
+                      {message.role === 'assistant' ? (
+                        <div className="messageActions">
+                          <button
+                            className="messageAction"
+                            type="button"
+                            onClick={() => copyMessage(message)}
+                            aria-label="Kopieer het antwoord van Subbi"
+                          >
+                            <svg aria-hidden="true" viewBox="0 0 24 24">
+                              <path d="M8 7V5.8C8 4.8 8.8 4 9.8 4h8.4c1 0 1.8.8 1.8 1.8v8.4c0 1-.8 1.8-1.8 1.8H17v1.2c0 1-.8 1.8-1.8 1.8H6.8c-1 0-1.8-.8-1.8-1.8V8.8C5 7.8 5.8 7 6.8 7H8Zm2 0h5.2c1 0 1.8.8 1.8 1.8V14h1V6h-8v1Zm5 2H7v8h8V9Z" />
+                            </svg>
+                            {copiedMessageId === message.id ? 'Gekopieerd' : 'Kopiëren'}
+                          </button>
+                        </div>
+                      ) : null}
                     </div>
                   </article>
                 ))}
                 {isSending ? (
-                  <article className="messageRow assistantMessage">
+                  <article className="messageRow assistantMessage thinkingMessage" role="status">
                     <div className="messageAvatar" aria-hidden="true">
                       <img src={subbiLogo} alt="" />
                     </div>
-                    <div className="messageBubble">
-                      <p>Subbi denkt na...</p>
+                    <div className="messageBubble thinkingBubble">
+                      <div className="thinkingHeader">
+                        <span className="thinkingPulse" aria-hidden="true" />
+                        <span>Subbi denkt na</span>
+                        <span className="thinkingDots" aria-hidden="true">
+                          <i />
+                          <i />
+                          <i />
+                        </span>
+                      </div>
+                      <span className="thinkingDetail">Je vraag wordt zorgvuldig verwerkt</span>
+                      <span className="thinkingProgress" aria-hidden="true" />
                     </div>
                   </article>
                 ) : null}
                 {error ? (
-                  <article className="messageRow assistantMessage">
+                  <article className="messageRow assistantMessage errorMessage" role="alert">
                     <div className="messageAvatar" aria-hidden="true">
                       <img src={subbiLogo} alt="" />
                     </div>
                     <div className="messageBubble">
-                      <p>{error}</p>
+                      <div className="assistantMessageHeader">
+                        <span className="assistantName">Subbi</span>
+                        <span className="assistantBadge">Melding</span>
+                      </div>
+                      <MessageContent content={error} />
                     </div>
                   </article>
                 ) : null}
+                <div ref={messagesEndRef} aria-hidden="true" />
               </div>
             )}
           </div>

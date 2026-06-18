@@ -8,8 +8,8 @@ from app.core.config import OLLAMA_MODEL, OLLAMA_BASE_URL
 
 class LLMModel:
     default_options = {
-        "num_ctx": 4096,
-        "num_predict": 400,
+        "num_ctx": 3072,
+        "num_predict": 220,
         "temperature": 0.2,
         "repeat_penalty": 1.1,
     }
@@ -24,6 +24,8 @@ class LLMModel:
                 model=self.model_name,
                 messages=messages,
                 options=self.default_options,
+                think=False,
+                keep_alive="15m",
             )
             if isinstance(response, dict):
                 return response["message"]["content"]

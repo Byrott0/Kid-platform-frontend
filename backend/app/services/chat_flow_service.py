@@ -97,6 +97,11 @@ class ChatFlowService:
         if not source_message:
             return response
 
+        # # Korte menu-antwoorden zijn al geschikt voor de gebruiker. Door hiervoor
+        # # geen extra LLM-call te doen reageren de meeste keuzes direct.
+        # if len(source_message) <= self.max_option_summary_chars:
+        #     return response
+
         try:
             summary = self._generate_option_summary(
                 option_id=option_id,
