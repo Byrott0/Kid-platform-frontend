@@ -13,8 +13,8 @@ from app.services.send_subsidy_info_service import SubsidyInfoService, subsidy_i
 
 
 class ChatService:
-    max_response_chars = 650
-    max_response_bullets = 4
+    max_response_chars = 1200
+    max_response_bullets = 20
     language_replacements = {
         "Allgemeinen": "algemene",
         "Allgemeine": "algemene",

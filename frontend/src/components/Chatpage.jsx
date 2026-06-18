@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import '../Chatbot.css'
 import subbiLogo from '../assets/subbi_ai_logo.png'
+import { ThemeToggle } from '../theme.jsx'
 import {
   API_BASE_URL,
   ApiError,
@@ -20,6 +21,14 @@ const STORAGE_KEY = 'subbi_conversations'
 const ACTIVE_CHAT_KEY = 'subbi_active_chat'
 const HISTORY_MESSAGE_LIMIT = 8
 const CHAT_INPUT_MIN_HEIGHT = 36
+const START_MENU_MESSAGE = 'Hi, Ik ben Subbi de chatbot! Ik zal je graag van dienst zijn met vragen over subsidies hier in Den Haag! Waarmee kan ik je helpen?'
+const START_MENU_OPTIONS = [
+  { id: 'subsidies_den_haag', label: 'Welke subsidies zijn er in Den Haag?' },
+  { id: 'subsidielimiet_stadsdeel', label: 'Wat is de subsidielimiet per stadsdeel?' },
+  { id: 'subsidie_aanvragen', label: 'Ik wil een subsidie aanvragen' },
+  { id: 'aanmerking_checken', label: 'Kom ik in aanmerking voor subsidie?' },
+  { id: 'documenten_nodig', label: 'Welke documenten heb ik nodig?' },
+]
 
 function createConversation(id = crypto.randomUUID()) {
   return {
@@ -360,11 +369,18 @@ export default function ChatPage() {
   }
 
   async function startChatFlow(conversationId) {
+    const fallbackStartMessage = createAssistantMessage(START_MENU_MESSAGE, START_MENU_OPTIONS)
+
     updateConversation(conversationId, (conversation) => ({
       ...conversation,
       flowStarted: true,
       error: '',
+      messages: [
+        ...conversation.messages,
+        fallbackStartMessage,
+      ],
     }))
+    setConversationSending(conversationId, true)
 
     try {
       const data = await getChatStartMessage()
@@ -377,7 +393,7 @@ export default function ChatPage() {
       updateConversation(conversationId, (conversation) => ({
         ...conversation,
         messages: [
-          ...conversation.messages,
+          ...conversation.messages.filter((message) => message.id !== fallbackStartMessage.id),
           createAssistantMessage(
             startMessage,
             Array.isArray(data.options) ? data.options : [],
@@ -387,14 +403,13 @@ export default function ChatPage() {
     } catch (requestError) {
       updateConversation(conversationId, (conversation) => ({
         ...conversation,
-        messages: [
-          ...conversation.messages,
-          createAssistantMessage(getChatErrorMessage(
-            requestError,
-            'Subbi kon het startgesprek niet ophalen. Probeer het opnieuw.',
-          )),
-        ],
+        error: getChatErrorMessage(
+          requestError,
+          'Subbi kon het startgesprek niet ophalen. Je kunt het keuzemenu hieronder wel gebruiken.',
+        ),
       }))
+    } finally {
+      setConversationSending(conversationId, false)
     }
   }
 
@@ -558,6 +573,7 @@ export default function ChatPage() {
             {/* <button className="modelSelect" type="button">
               Subbi <span aria-hidden="true">Version: 0.1.0</span>
             </button> */}
+            <ThemeToggle className="chatThemeToggle" />
           </div>
 
           <div className={`chatCanvas ${messages.length === 0 ? 'isEmpty' : ''}`}>

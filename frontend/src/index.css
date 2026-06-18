@@ -95,6 +95,39 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+:root[data-theme='dark'] {
+  --green-900: #071d12;
+  --green-700: #66c98c;
+  --green-600: #54b77a;
+  --green-500: #7bd59d;
+  --green-100: #294b38;
+  --green-50: #183024;
+  --green-25: #111f18;
+
+  --ink: #f1f7f3;
+  --ink-2: #b3c2b9;
+  --line: #2a3c31;
+  --line-2: #3a5042;
+  --white: #0d1712;
+
+  --bg: #0d1712;
+  --surface: #13231a;
+  --text: #dbe7df;
+  --text-h: #f1f7f3;
+  --muted: #a9b9af;
+  --border: #2a3c31;
+  --accent-bg: rgba(102, 201, 140, 0.12);
+  --accent-border: rgba(102, 201, 140, 0.34);
+  --code-bg: #183024;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 18px 48px rgba(0, 0, 0, 0.38);
+  --shadow-xl: 0 28px 72px rgba(0, 0, 0, 0.48);
+
+  color-scheme: dark;
+}
+
 *,
 *::before,
 *::after {
@@ -109,6 +142,7 @@ body {
   margin: 0;
   background: var(--white);
   color: var(--ink);
+  transition: background-color 180ms ease, color 180ms ease;
 }
 
 #root {

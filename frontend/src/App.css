@@ -106,6 +106,48 @@
   gap: 28px;
 }
 
+.themeToggle {
+  min-height: 38px;
+  padding: 7px 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  color: var(--ink);
+  font: 600 13px/1 var(--font-body);
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+}
+
+.themeToggle:hover {
+  border-color: var(--green-500);
+  background: var(--green-50);
+  transform: translateY(-1px);
+}
+
+.themeToggle:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
+}
+
+.themeToggleIcon {
+  font-size: 19px;
+  line-height: 1;
+}
+
+:root[data-theme='dark'] .siteHeader {
+  background: rgba(13, 23, 18, 0.78);
+}
+
+:root[data-theme='dark'] .siteHeader.isScrolled {
+  background: rgba(13, 23, 18, 0.92);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
 .navLink {
   position: relative;
   text-decoration: none;
@@ -418,4 +460,5 @@
 
 @media (max-width: 560px) {
   .districtNavGrid { grid-template-columns: 1fr; }
+  .themeToggleLabel { display: none; }
 }
