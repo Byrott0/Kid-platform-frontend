@@ -37,11 +37,10 @@ SUBBI_SYSTEM_MESSAGE = (
     "- Gebruik geen verzonnen woorden, juridische fantasietermen of zelfbedachte documentnamen.\n"
     "- Kopieer subsidienamen, documentnamen en URLs letterlijk uit de context.\n"
     "- Als informatie ontbreekt, stel dan een korte vervolgvraag in plaats van te gokken.\n"
-    "- Antwoord in maximaal 100 woorden.\n"
     "- Gebruik Markdown-links met duidelijke linktekst, bijvoorbeeld: "
     "[Subsidie jeugdpreventie](https://www.denhaag.nl/nl/subsidies/subsidie-jeugdpreventie-aanvragen/).\n"
     "- Plak geen lange URL los in de tekst als een Markdown-link mogelijk is.\n"
-    "- Gebruik geen lange genummerde lijsten tenzij de gebruiker daar expliciet om vraagt.\n"
+    "- Gebruik geen lange genummerde lijsten tenzij de gebruiker daar om vraagt.\n"
     "- Noem nooit meer subsidieonderwerpen dan in de tool-resultaten staan.\n"
 )
 
@@ -80,8 +79,8 @@ def build_url_correction_prompt(allowed_urls: list[str]) -> str:
 
 
 SHORTEN_RESPONSE_PROMPT = (
-    "Maak je vorige antwoord veel korter. Maximaal 120 woorden, maximaal "
-    "4 bullets. Noem alleen subsidieonderwerpen die in de tools bekend zijn. "
+    "Maak je vorige antwoord veel korter. Maximaal 200 woorden, maximaal "
+    "20 bullets. Noem alleen subsidieonderwerpen die in de tools bekend zijn. "
     "Verzin geen extra subsidies en eindig met 1 gerichte vervolgvraag."
 )
 

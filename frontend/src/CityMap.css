@@ -468,6 +468,37 @@
   color: var(--text);
 }
 
+:root[data-theme='dark'] .leaflet-tooltip {
+  border-color: var(--line-2);
+  background: #13231a;
+  color: var(--text-h);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.42);
+}
+
+:root[data-theme='dark'] .leaflet-tooltip-top::before {
+  border-top-color: #13231a;
+}
+
+:root[data-theme='dark'] .leaflet-tooltip-bottom::before {
+  border-bottom-color: #13231a;
+}
+
+:root[data-theme='dark'] .leaflet-tooltip-left::before {
+  border-left-color: #13231a;
+}
+
+:root[data-theme='dark'] .leaflet-tooltip-right::before {
+  border-right-color: #13231a;
+}
+
+:root[data-theme='dark'] .heatmapTooltip strong {
+  color: #f1f7f3;
+}
+
+:root[data-theme='dark'] .heatmapTooltip span {
+  color: #d5e2da;
+}
+
 /* ── Grafiek grid ────────────────────────────────────────────────────── */
 
 .chartsGrid {

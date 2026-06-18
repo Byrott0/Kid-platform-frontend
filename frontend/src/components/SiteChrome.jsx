@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import denHaagLogo from '../assets/gemeentebubblemessage.png'
 import { ArrowRight } from './icons.jsx'
+import { ThemeToggle } from '../theme.jsx'
 
 const DISTRICTS = [
   { id: 'centrum', name: 'Centrum' },
@@ -87,6 +88,7 @@ export function SiteHeader() {
               </div>
             </div>
           </div>
+          <ThemeToggle />
         </nav>
       </div>
     </header>
@@ -139,12 +141,12 @@ export function SiteFooter() {
 
         <div className="footerBottom">
           <p className="footerDisclaimer">
-            Proof of concept — Project Groep-D van de Minor IDV
+            Proof of concept — Innovative Data Visualisation
           </p>
           <p className="footerCopy">
             © {new Date().getFullYear()} KID-Platform: Subbi · Groep-D &amp;{' '}
-            <a href="https://www.denhaag.nl/" target="_blank" rel="noreferrer" className="footerLink">
-              Gemeente Den Haag
+            <a href="https://www.dehaagsehogeschool.nl/" target="_blank" rel="noreferrer" className="footerLink">
+              De Haagse Hogeschool
             </a>
           </p>
         </div>

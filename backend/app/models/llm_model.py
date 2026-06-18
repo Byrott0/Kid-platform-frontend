@@ -8,9 +8,10 @@ from app.core.config import OLLAMA_MODEL, OLLAMA_BASE_URL
 
 class LLMModel:
     default_options = {
-        "num_predict": 600,
-        "temperature": 0.1,
-        "repeat_penalty": 1.2,
+        "num_ctx": 4096,
+        "num_predict": 400,
+        "temperature": 0.2,
+        "repeat_penalty": 1.1,
     }
 
     def __init__(self, model_name: str = OLLAMA_MODEL):
